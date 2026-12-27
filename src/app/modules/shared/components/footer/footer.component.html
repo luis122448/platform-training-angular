@@ -1,66 +1,33 @@
-<footer class="h-[75px] w-full footer-default grid grid-cols-2">
-  <section>
+<footer class="footer-default flex h-full w-full items-center justify-between gap-4">
+  <section class="min-w-0 truncate text-xs">
     <label class="text-inline"
       >Platform Training - By
       <a
         href="https://www.linkedin.com/in/luis-antonio-calvo-quispe-57a33b229/"
         target="_blank"
-        class="font-medium text-blue-600 dark:text-blue-500 hover:underline"
+        class="font-medium text-blue-600 hover:underline dark:text-blue-500"
         >Luis Antonio Calvo Quispe</a
       >
     </label>
     <br />
     <label class="text-inline">Todos los derechos reservados</label>
   </section>
-  <section
-    class="grid grid-cols-3 md:grid-cols-2 gap-x-4 w-full h-full justify-items-center"
-  >
-    <label class="text-xs text-slate-800 dark:text-gray-400 m-auto"
-      >Technology Stack</label
+  <section class="hidden h-full shrink-0 flex-row items-center justify-end space-x-2 md:flex">
+    <span class="my-auto text-xs font-semibold text-slate-800 dark:text-gray-400"
+      >Stack <span class="hidden lg:inline">Technologies </span>:</span
     >
-    <ol
-      class="col-span-2 md:col-span-1 flex h-full w-full items-center justify-center"
-    >
-      <li
-        class="flex w-full items-center text-blue-600 after:inline-block after:h-1 after:w-full after:border-4 after:border-b after:border-blue-100 after:content-[''] dark:text-blue-500 dark:after:border-blue-800"
+    <div class="flex flex-row space-x-2">
+      <article
+        *ngFor="let item of stackTechs"
+        class="relative h-8 w-8 rounded bg-slate-300 transition-all hover:scale-110 dark:bg-slate-100"
+        [title]="item.label"
       >
-        <span
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-800 lg:h-10 lg:w-10"
-        >
-          <img
-            src="../../../../../../assets/svg/postgresql-icon.svg"
-            alt=""
-            width="70%"
-            height="70%"
-          />
-        </span>
-      </li>
-      <li
-        class="flex w-full items-center after:inline-block after:h-1 after:w-full after:border-4 after:border-b after:border-gray-100 after:content-[''] dark:after:border-gray-700"
-      >
-        <span
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700 lg:h-10 lg:w-10"
-        >
-          <img
-            src="../../../../../../assets/svg/springio-icon.svg"
-            alt=""
-            width="70%"
-            height="70%"
-          />
-        </span>
-      </li>
-      <li class="flex w-full items-center">
-        <span
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700 lg:h-10 lg:w-10"
-        >
-          <img
-            src="../../../../../../assets/svg/angular-icon.svg"
-            alt=""
-            width="70%"
-            height="70%"
-          />
-        </span>
-      </li>
-    </ol>
+        <img
+          [alt]="item.label"
+          [src]="'assets/svg/' + item.tag + '-icon.svg'"
+          class="absolute left-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2"
+        />
+      </article>
+    </div>
   </section>
 </footer>

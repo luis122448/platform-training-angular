@@ -1,29 +1,75 @@
 <main
-  class="sidebar-rigth px-2 py-4 overflow-y-auto"
+  class="sidebar-rigth flex flex-col px-3 py-4 overflow-y-auto"
   (mouseenter)="!(openSidebar = true)"
   (mouseleave)="!(openSidebar = false)"
   [class.sidebar-open]="openSidebar"
 >
-  <app-box-comment
-    [isOpenSidebar]="openSidebar"
-    [idClass]="idClass()"
-    [idCommentRef]="0"
-    (registerComment)="registerComment($event)"
-  ></app-box-comment>
-  <section [class.display-none]="!openSidebar">
-    <section class="py-2 flex flex-wrap items-center gap-2">
-      <span class="basic-text mr-1">Ordenar por :</span>
-      <span class="basic-tag-indigo whitespace-nowrap">Mas Votados</span>
-      <span class="basic-tag-indigo whitespace-nowrap">Nuevos</span>
-      <span class="basic-tag-indigo whitespace-nowrap">Sin Responder</span>
-    </section>
+  <section class="flex items-center justify-between pb-3" [class.display-none]="!openSidebar">
+    <h3 class="sub-title-text flex items-center gap-2">
+      <fa-icon [icon]="faComments" class="text-sky-700 dark:text-sky-400"></fa-icon>
+      Comentarios
+    </h3>
+    <span class="basic-tag-blue">{{ totalComments() }}</span>
   </section>
-  <section>
+  <section class="pb-3">
+    <app-box-comment
+      [isOpenSidebar]="openSidebar"
+      [idClass]="idClass()"
+      [idCommentRef]="0"
+      (registerComment)="registerComment($event)"
+    ></app-box-comment>
+  </section>
+  <section class="py-3" [class.display-none]="!openSidebar" *ngIf="listCommentClassModel().length">
+    <!-- Segmented control: one line, clear active state -->
+    <div class="flex w-full rounded-md border border-slate-300 bg-white p-0.5 dark:border-slate-600 dark:bg-slate-800" role="tablist">
+      <button
+        *ngFor="let option of sortOptions"
+        type="button"
+        role="tab"
+        class="flex-1 whitespace-nowrap rounded px-2 py-1 text-xs font-medium transition-colors"
+        [attr.aria-selected]="sortMode() === option.id"
+        [ngClass]="sortMode() === option.id
+          ? 'bg-sky-700 text-white shadow-sm'
+          : 'text-slate-600 hover:bg-slate-100 dark:text-gray-400 dark:hover:bg-slate-700'"
+        (click)="sortMode.set(option.id)"
+      >
+        {{ option.label }}
+      </button>
+    </div>
+  </section>
+  <section class="flex-1 pt-1">
     <app-item-comment-class
-      *ngFor="let item of listCommentClassModel()"
+      *ngFor="let item of visibleComments(); trackBy: trackById"
       [commentClass]="item"
       [isOpenSidebar]="openSidebar"
       [idClass]="idClass()"
     ></app-item-comment-class>
+    <p
+      *ngIf="visibleComments().length"
+      class="basic-text mt-4 rounded-lg border border-dashed border-slate-300 px-4 py-3 text-center dark:border-slate-700"
+      [class.display-none]="!openSidebar"
+    >
+      ¿Tienes una duda sobre esta clase? Publícala arriba y el equipo de soporte te responderá.
+    </p>
+    <!-- Empty states -->
+    <div
+      *ngIf="!visibleComments().length"
+      class="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-slate-300 px-6 py-8 text-center dark:border-slate-700"
+      [class.display-none]="!openSidebar"
+    >
+      <div class="flex h-14 w-14 items-center justify-center rounded-full bg-slate-200 text-sky-700 dark:bg-slate-800 dark:text-sky-400">
+        <fa-icon [icon]="faComments" size="xl"></fa-icon>
+      </div>
+      <div class="space-y-1" *ngIf="!listCommentClassModel().length; else noMatches">
+        <p class="sub-sub-title-text">Aún no hay comentarios</p>
+        <p class="basic-text">Sé el primero en preguntar o compartir un aporte sobre esta clase.</p>
+      </div>
+      <ng-template #noMatches>
+        <div class="space-y-1">
+          <p class="sub-sub-title-text">Todas las preguntas tienen respuesta</p>
+          <p class="basic-text">No hay comentarios sin responder en esta clase.</p>
+        </div>
+      </ng-template>
+    </div>
   </section>
 </main>

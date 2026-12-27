@@ -2,7 +2,8 @@ import { Dialog } from '@angular/cdk/dialog';
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '@auth-service/auth.service';
-import { faSquareXmark } from '@fortawesome/free-solid-svg-icons';
+import { DefaultValuesService } from '@auth-service/default-values.service';
+import { faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
 import { DialogDeleteQuestionComponent } from '@shared-component/dialog-delete-question/dialog-delete-question.component';
 
 @Component({
@@ -12,13 +13,17 @@ import { DialogDeleteQuestionComponent } from '@shared-component/dialog-delete-q
 })
 export class HeaderComponent {
 
-  faSquareXmark = faSquareXmark;
+  faRightFromBracket = faRightFromBracket;
+  user: { name?: string; username?: string; role?: string; urlPhoto?: string } | null = null;
 
   constructor(
     private authService: AuthService,
     private router: Router,
-    private dialog: Dialog
-  ) { }
+    private dialog: Dialog,
+    defaultValuesService: DefaultValuesService
+  ) {
+    this.user = defaultValuesService.getLocalStorageValue('metadata')?.user || null;
+  }
 
   openDialogSesion(){
     const dialogCloseSesion = this.dialog.open(DialogDeleteQuestionComponent,{

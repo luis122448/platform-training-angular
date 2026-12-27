@@ -4,6 +4,8 @@ import { CommentService } from '@platform-service/comment.service';
 import { DialogErrorAlertComponent } from '@shared-component/dialog-error-alert/dialog-error-alert.component';
 import { Dialog } from '@angular/cdk/dialog';
 import { MyDate } from 'src/app/utils/date';
+import { faAnglesDown, faHeart as faHeartSolid, faReply } from '@fortawesome/free-solid-svg-icons';
+import { faHeart } from '@fortawesome/free-regular-svg-icons';
 
 @Component({
   selector: 'app-item-comment-class',
@@ -18,6 +20,10 @@ export class ItemCommentClassComponent implements OnInit, AfterViewInit, OnDestr
   isOpenDetail: boolean = false;
   isOpenReply: boolean = false;
   isOverflowing: boolean = false;
+  faHeart = faHeart;
+  faHeartSolid = faHeartSolid;
+  faReply = faReply;
+  faAnglesDown = faAnglesDown;
 
   // Collapsed height of a thread (Tailwind max-h-96)
   private readonly collapsedHeight = 384;
@@ -63,6 +69,18 @@ export class ItemCommentClassComponent implements OnInit, AfterViewInit, OnDestr
 
   openReply() {
     this.isOpenReply = true;
+  }
+
+  typeLabel(type: string | undefined): string {
+    return type === 'CONTRIBUTION' ? 'Aporte' : type === 'QUEST' ? 'Pregunta' : '';
+  }
+
+  // Small text action (like / reply / ver más) in the design system's sky accent
+  actionClass(active: boolean): string {
+    const base = 'flex items-center gap-1.5 rounded px-1.5 py-0.5 text-xs font-medium transition-colors hover:bg-slate-200 dark:hover:bg-slate-800';
+    return active
+      ? `${base} text-sky-700 dark:text-sky-400`
+      : `${base} text-slate-600 dark:text-gray-400`;
   }
 
   registerComment($event: CommentModel | undefined) {

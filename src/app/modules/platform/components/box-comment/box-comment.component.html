@@ -1,151 +1,77 @@
-<form action="#" [formGroup]="myCommentForm">
-  <main class="box-comment-container" [class.display-none]="!isOpenSidebar">
-    <section class="box-comment-header">
-      <div class="col-span-1">
-        <button>
-          <app-font-icon
-            [colorIcon]="'sky'"
-            [sizeIcon]="'xs'"
-            [optionIcon]="'bold'"
-            [isBox]="false"
-          ></app-font-icon>
-        </button>
-        <button>
-          <app-font-icon
-            [colorIcon]="'sky'"
-            [sizeIcon]="'xs'"
-            [optionIcon]="'italic'"
-            [isBox]="false"
-          ></app-font-icon>
-        </button>
-        <button>
-          <app-font-icon
-            [colorIcon]="'sky'"
-            [sizeIcon]="'xs'"
-            [optionIcon]="'underline'"
-            [isBox]="false"
-          ></app-font-icon>
-        </button>
-      </div>
-      <div class="col-span-1">
-        <button>
-          <app-font-icon
-            [colorIcon]="'sky'"
-            [sizeIcon]="'xs'"
-            [optionIcon]="'quote-left'"
-            [isBox]="false"
-          ></app-font-icon>
-        </button>
-        <button>
-          <app-font-icon
-            [colorIcon]="'sky'"
-            [sizeIcon]="'xs'"
-            [optionIcon]="'list-ol'"
-            [isBox]="false"
-          ></app-font-icon>
-        </button>
-        <button>
-          <app-font-icon
-            [colorIcon]="'sky'"
-            [sizeIcon]="'xs'"
-            [optionIcon]="'list-ul'"
-            [isBox]="false"
-          ></app-font-icon>
-        </button>
-      </div>
-      <div class="col-span-1">
-        <button>
-          <app-font-icon
-            [colorIcon]="'sky'"
-            [sizeIcon]="'xs'"
-            [optionIcon]="'code'"
-            [isBox]="false"
-          ></app-font-icon>
-        </button>
-        <button>
-          <app-font-icon
-            [colorIcon]="'sky'"
-            [sizeIcon]="'xs'"
-            [optionIcon]="'link'"
-            [isBox]="false"
-          ></app-font-icon>
-        </button>
-        <button>
-          <app-font-icon
-            [colorIcon]="'sky'"
-            [sizeIcon]="'xs'"
-            [optionIcon]="'image'"
-            [isBox]="false"
-          ></app-font-icon>
-        </button>
-      </div>
-      <div class="col-span-1">
-        <button class="flex justify-center">
-          <app-font-icon
-            [colorIcon]="'sky'"
-            [sizeIcon]="'xs'"
-            [optionIcon]="'eye'"
-            [isBox]="false"
-          ></app-font-icon>
-          <span class="basic-text my-auto">Preview</span>
-        </button>
-      </div>
-    </section>
-    <section class="box-coment-detail relative">
-      <div class="h-full w-full" (click)="onClickComment()">
-        <textarea
-          name="newComment"
-          id="newComment"
-          class="textarea-comment"
-          cols="30"
-          rows="10"
-          formControlName="markdownContent"
-        ></textarea>
-        <div [ngClass]="{'hidden': !isShowHelp}">
-          <img
-            [src]="basicUser?.urlPhoto"
-            [alt]="basicUser?.name"
-            class="w-10 h-10 object-cover absolute top-2 left-4 rounded-full"
-          />
-          <p class="absolute top-4 left-16 italic text-sm">
-            Escribe tu aporte o pregunta
-          </p>
-        </div>
-      </div>
-    </section>
-    <section class="box-comment-footer">
-      <div class="col-span-1 ml-2 flex flex-row justify-betwee items-center" [ngClass]="{'hidden' : idCommentRef != 0}">
-        <div class="flex flex-row justify-start items-center space-x-2">
-          <input
-            type="radio"
-            id="aport"
-            class="radio-default"
-            name="typeComment"
-            value="CONTRIBUTION"
-            formControlName="typeComment"
-          />
-          <label for="aport" class="basic-text">Aporte</label>
-          <input
-            type="radio"
-            id="question"
-            class="radio-default"
-            name="typeComment"
-            value="QUEST"
-            formControlName="typeComment"
-          />
-          <label for="question" class="basic-text">Pregunta</label>
-        </div>
-      </div>
-      <div class="col-span-1 flex justify-end">
-        <app-button-standard
-          [typeBtn]="'submit'"
-          [optionBtn]="'reply'"
-          [colorBtn]="'transparent'"
-          (click)="onSendComment()"
+<form [formGroup]="myCommentForm" (ngSubmit)="onSendComment()">
+  <main
+    class="overflow-hidden rounded-lg border border-slate-300 bg-white shadow-sm dark:border-slate-600 dark:bg-slate-800"
+    [class.display-none]="!isOpenSidebar"
+  >
+    <!-- Toolbar: inserts markdown around the selection -->
+    <section class="flex items-center gap-0.5 border-b border-slate-200 px-2 py-1 dark:border-slate-700">
+      <ng-container *ngFor="let tool of tools; let last = last">
+        <button
+          type="button"
+          class="flex h-7 w-7 items-center justify-center rounded text-sky-700 hover:bg-slate-100 disabled:opacity-40 dark:text-sky-400 dark:hover:bg-slate-700"
+          [title]="tool.title"
+          [disabled]="isPreview"
+          (click)="applyTool(tool.id, textarea)"
         >
-          Publicar
-        </app-button-standard>
+          <fa-icon [icon]="tool.icon" size="sm"></fa-icon>
+        </button>
+        <span *ngIf="tool.separator && !last" class="mx-1 h-4 w-px bg-slate-300 dark:bg-slate-600"></span>
+      </ng-container>
+      <button
+        type="button"
+        class="ml-auto flex items-center gap-1 rounded px-2 py-1 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-700"
+        [ngClass]="isPreview ? 'text-sky-700 dark:text-sky-400' : 'text-slate-600 dark:text-gray-400'"
+        (click)="isPreview = !isPreview"
+      >
+        <fa-icon [icon]="isPreview ? faPen : faEye" size="sm"></fa-icon>
+        {{ isPreview ? 'Editar' : 'Vista previa' }}
+      </button>
+    </section>
+    <section class="flex gap-3 p-3">
+      <img
+        [src]="basicUser?.urlPhoto || 'assets/images/platform/avatar-default.svg'"
+        [alt]="basicUser?.name"
+        class="h-9 w-9 shrink-0 rounded-full object-cover"
+      />
+      <textarea
+        #textarea
+        [hidden]="isPreview"
+        name="newComment"
+        rows="3"
+        class="min-h-[72px] w-full resize-y bg-transparent text-sm text-slate-800 outline-none placeholder:italic placeholder:text-slate-400 dark:text-gray-200 dark:placeholder:text-gray-500"
+        [placeholder]="idCommentRef ? 'Escribe tu respuesta' : 'Escribe tu aporte o pregunta'"
+        formControlName="markdownContent"
+      ></textarea>
+      <markdown
+        *ngIf="isPreview"
+        class="markdown-content block min-h-[72px] w-full min-w-0"
+        [data]="markdownContent?.value || '_Nada para previsualizar_'"
+      ></markdown>
+    </section>
+    <section
+      class="flex items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
+    >
+      <div class="flex items-center gap-3" *ngIf="!idCommentRef; else replyHint">
+        <label class="flex cursor-pointer items-center gap-1.5">
+          <input type="radio" class="radio-default" value="QUEST" formControlName="typeComment" />
+          <span class="basic-text">Pregunta</span>
+        </label>
+        <label class="flex cursor-pointer items-center gap-1.5">
+          <input type="radio" class="radio-default" value="CONTRIBUTION" formControlName="typeComment" />
+          <span class="basic-text">Aporte</span>
+        </label>
       </div>
+      <ng-template #replyHint>
+        <span class="basic-text">Respuesta</span>
+      </ng-template>
+      <button
+        type="submit"
+        class="flex items-center gap-2 rounded bg-sky-700 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-sky-800 disabled:cursor-not-allowed disabled:opacity-50"
+        [disabled]="myCommentForm.invalid"
+      >
+        <fa-icon [icon]="faPaperPlane" size="sm"></fa-icon>
+        {{ idCommentRef ? 'Responder' : 'Publicar' }}
+      </button>
     </section>
   </main>
 </form>

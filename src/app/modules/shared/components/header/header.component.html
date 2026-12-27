@@ -1,7 +1,7 @@
 <section
-  class="h-[75px] w-full flex flex-row justify-between items-center header-default"
+  class="h-[75px] w-full flex flex-row items-center justify-between gap-4 header-default"
 >
-  <section class="flex items-center">
+  <section class="flex shrink-0 items-center">
     <a [routerLink]="['/platform/home']" class="flex items-center">
       <img
         src="../../../../../../assets/icons/logo.png"
@@ -14,7 +14,7 @@
       >
     </a>
   </section>
-  <section class="flex items-center">
+  <section class="flex flex-1 items-center justify-center">
     <nav class="h-full w-auto">
       <div
         class="hidden w-full items-center justify-between md:order-1 md:flex md:w-auto"
@@ -40,17 +40,31 @@
       </div>
     </nav>
   </section>
-  <section>
-    <button type="button" (click)="openDialogSesion()"
-      cdkOverlayOrigin #subMenuOverlay="cdkOverlayOrigin"
-      class="menu-sidebar">
-        <div class="menu-siderbar-icon">
-          <fa-icon class="icon-operac" [icon]="faSquareXmark" size="lg"></fa-icon>
-        </div>
-        <span class="menu-sidebar-text">Sign off</span>
+  <!-- User area: theme toggle, current user and sign off -->
+  <section class="flex shrink-0 items-center gap-3">
+    <div class="w-36">
+      <app-theme-switcher></app-theme-switcher>
+    </div>
+    <div class="h-8 w-px bg-slate-300 dark:bg-slate-700"></div>
+    <div class="flex items-center gap-2" *ngIf="user">
+      <img
+        [src]="user.urlPhoto || 'assets/images/platform/avatar-default.svg'"
+        [alt]="user.username"
+        class="h-9 w-9 rounded-full border-2 border-slate-400 object-cover"
+      />
+      <div class="hidden flex-col leading-tight lg:flex">
+        <span class="text-sm font-semibold text-slate-800 dark:text-gray-200">{{ user.name || user.username }}</span>
+        <span class="text-xs text-slate-500 dark:text-gray-400">{{ user.role }}</span>
+      </div>
+    </div>
+    <button
+      type="button"
+      (click)="openDialogSesion()"
+      title="Sign off"
+      class="flex items-center gap-2 rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:border-sky-700 hover:text-sky-700 dark:border-slate-600 dark:text-gray-300 dark:hover:border-sky-400 dark:hover:text-sky-400"
+    >
+      <fa-icon [icon]="faRightFromBracket"></fa-icon>
+      <span class="hidden xl:inline">Sign off</span>
     </button>
   </section>
-  <div class="flex">
-    <app-theme-switcher></app-theme-switcher>
-  </div>
 </section>

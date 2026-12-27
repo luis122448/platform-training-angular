@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges, signal } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges, computed, signal } from '@angular/core';
 import { CommentModel } from '@platform-model/comment-class.model';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Dialog } from '@angular/cdk/dialog';
@@ -8,6 +8,10 @@ import { ClassCommentService } from '@platform-service/class-comment.service';
 import { GlobalStatusService } from '@platform-service/global-status.service';
 import { DialogErrorAlertComponent } from '@shared-component/dialog-error-alert/dialog-error-alert.component';
 import { UserClassModel } from '@platform-model/user-class.model';
+import { faComments } from '@fortawesome/free-solid-svg-icons';
+import { MyDate } from 'src/app/utils/date';
+
+type SortMode = 'votes' | 'recent' | 'unanswered';
 
 @Component({
   selector: 'app-comment-class',
@@ -19,6 +23,30 @@ export class CommentClassComponent implements OnInit, OnChanges{
   @Input() userClassModel : UserClassModel | undefined = undefined;
   listCommentClassModel = signal<CommentModel[]>([]);
   idClass = signal<number>(0);
+  sortMode = signal<SortMode>('votes');
+  faComments = faComments;
+  sortOptions: { id: SortMode; label: string }[] = [
+    { id: 'votes', label: 'Más votados' },
+    { id: 'recent', label: 'Nuevos' },
+    { id: 'unanswered', label: 'Sin responder' },
+  ];
+
+  totalComments = computed(() => this.listCommentClassModel()
+    .reduce((acc, c) => acc + 1 + (c.commentModelList?.length || 0), 0));
+
+  // Sorting/filtering is client side: the endpoint returns the whole thread list
+  visibleComments = computed(() => {
+    const list = [...this.listCommentClassModel()];
+    const time = (c: CommentModel) => MyDate.convertToCustomDate(c.registerDate).getTime();
+    switch (this.sortMode()) {
+      case 'recent':
+        return list.sort((a, b) => time(b) - time(a));
+      case 'unanswered':
+        return list.filter(c => !(c.commentModelList?.length));
+      default:
+        return list.sort((a, b) => (b.likeComment || 0) - (a.likeComment || 0));
+    }
+  });
   openSidebar: boolean = false;
   openWriteComment: boolean = false;
   openSubComment: boolean = false;
@@ -70,6 +98,10 @@ export class CommentClassComponent implements OnInit, OnChanges{
       error: () => { },
     })
 
+  }
+
+  trackById(_: number, item: CommentModel) {
+    return item.idComment;
   }
 
   onClickComment() {
