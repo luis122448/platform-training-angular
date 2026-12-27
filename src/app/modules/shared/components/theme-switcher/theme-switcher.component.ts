@@ -3,6 +3,7 @@ import { DOCUMENT, NgClass, CommonModule } from '@angular/common';
 import { faSun, faMoon } from '@fortawesome/free-solid-svg-icons';
 import { GlobalStatusService } from '@platform-service/global-status.service';
 import { DefaultValuesService } from '@auth-service/default-values.service';
+import { CookieService } from 'ngx-cookie-service';
 
 @Component({
   selector: 'app-theme-switcher',
@@ -21,11 +22,11 @@ export class ThemeSwitcherComponent{
 
   constructor(
     private globalStatusService: GlobalStatusService,
-    private defaultValuesService: DefaultValuesService
+    private defaultValuesService: DefaultValuesService,
+    private cookieService: CookieService
   ){
-    this.renderer.addClass(this.document.body.parentElement, 'dark');
-    this.isDark = this.defaultValuesService.getCookie('dark') === 'true' ? true : false;
-    this.onChange(false)
+    // The theme was already applied at startup (saved choice or browser preference)
+    this.isDark = this.document.documentElement.classList.contains('dark');
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -37,7 +38,8 @@ export class ThemeSwitcherComponent{
   onChange(change: boolean){
     if(change){
       this.isDark = !this.isDark;
-      this.defaultValuesService.setCookie('dark',this.isDark.toString())
+      // Site-wide cookie so the choice applies on every route
+      this.cookieService.set('dark', this.isDark.toString(), { expires: 365, path: '/' })
     }
 
     if (this.isDark) {

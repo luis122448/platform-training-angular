@@ -9,7 +9,9 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { AuthService } from '../../services/auth.service';
 import { MatSnackBarSuccessConfig } from 'src/app/utils/constants';
 import { GlobalStatusService } from 'src/app/modules/platform/services/global-status.service';
-import { faAddressCard, faPen } from '@fortawesome/free-solid-svg-icons';
+import {
+  faBuilding, faUser, faLock, faKey, faArrowRight, faArrowLeft, faRightToBracket, faShieldHalved,
+} from '@fortawesome/free-solid-svg-icons';
 import { faEye, faEyeSlash } from '@fortawesome/free-regular-svg-icons';
 import { DefaultValuesService } from '@auth-service/default-values.service';
 import { MetadataModel } from '@auth-model/metadata.model';
@@ -22,14 +24,23 @@ import { MetadataModel } from '@auth-model/metadata.model';
 export class LoginFormComponent {
   fromAuthLogin!: FormGroup;
   formVerifyCode!: FormGroup;
-  faPen = faPen;
   faEye = faEye;
   faEyeSlash = faEyeSlash;
-  faAddressCard = faAddressCard;
+  faBuilding = faBuilding;
+  faUser = faUser;
+  faLock = faLock;
+  faKey = faKey;
+  faArrowRight = faArrowRight;
+  faArrowLeft = faArrowLeft;
+  faRightToBracket = faRightToBracket;
+  faShieldHalved = faShieldHalved;
+  readonly demoUser = 'TEST';
+  readonly demoPassword = '1073741824';
   showPassword = false;
   LoginIn = true;
-  // Verrify Code
+  // Verification code (6 boxes) and, in this demo, the code returned by the login call
   verificationCode: string[] = new Array(6);
+  demoCode = '';
 
   private buildForm() {
     this.fromAuthLogin = this.formBuilder.group({
@@ -62,6 +73,27 @@ export class LoginFormComponent {
   {
     this.buildForm();
     this.buildFormVerify();
+  }
+
+  // UI helper: fill the public demo credentials shown in the "Demo access" card
+  fillDemoCredentials() {
+    this.fromAuthLogin.patchValue({ coduser: this.demoUser, password: this.demoPassword });
+    if (!this.company?.value) {
+      this.company?.setValue('0000000001');
+    }
+  }
+
+  // Demo: fill the 6 boxes with the code returned by the login call
+  fillDemoCode() {
+    this.verificationCode = this.demoCode.split('').slice(0, 6);
+  }
+
+  backToLogin() {
+    this.LoginIn = true;
+    this.demoCode = '';
+    this.verificationCode = new Array(6);
+    this.verifyCode?.reset('');
+    this.matSnackBar.dismiss();
   }
 
   isInputInvalid(fieldName: string): boolean {
@@ -105,9 +137,10 @@ export class LoginFormComponent {
             this.verifyCompany?.setValue(data.object.company || this.company?.value);
             this.verifyCoduser?.setValue(data.object.username || this.coduser?.value);
             this.verificationCode = new Array(6);
+            this.demoCode = String(data.object.verifyCode);
             this.LoginIn = false;
             this.matSnackBar.openFromComponent(MatsnackbarMessageComponent, {
-              data: `Codigo de Verificacion : ${data.object.verifyCode}`,
+              data: `Verification code : ${data.object.verifyCode}`,
               duration: 75000,
               horizontalPosition: 'center',
               verticalPosition: 'top',
@@ -115,7 +148,7 @@ export class LoginFormComponent {
           } else {
             this.dialog.open(DialogErrorAlertComponent, {
               width: '400px',
-              data: { status: -1, message: data.message || 'No se pudo iniciar sesion' },
+              data: { status: -1, message: data.message || 'Could not sign in' },
             });
           }
         },
@@ -146,7 +179,7 @@ export class LoginFormComponent {
           } else {
             this.dialog.open(DialogErrorAlertComponent, {
               width: '400px',
-              data: { status: data.status < 0 ? data.status : -1, message: data.message || 'Codigo de verificacion invalido' },
+              data: { status: data.status < 0 ? data.status : -1, message: data.message || 'Invalid verification code' },
             });
           }
         },
@@ -161,17 +194,6 @@ export class LoginFormComponent {
       MatsnackbarSuccessComponent,
       MatSnackBarSuccessConfig
     );
-  }
-
-  // Demo build: no password recovery / registration backend
-  showNotAvailable(option: 'forgot' | 'register') {
-    const message = option === 'forgot'
-      ? 'La recuperación de contraseña no está disponible en esta demo. Usa el usuario TEST / 1073741824.'
-      : 'El registro de usuarios no está disponible en esta demo. Usa el usuario TEST / 1073741824.';
-    this.dialog.open(DialogErrorAlertComponent, {
-      width: '400px',
-      data: { status: 0, message },
-    });
   }
 
   public onCodeInputChange(index: number, event: any): void {

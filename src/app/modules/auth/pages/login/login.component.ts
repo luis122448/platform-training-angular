@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { faGithub, faLinkedin, faWhatsapp, faWhatsappSquare, faTelegram } from '@fortawesome/free-brands-svg-icons';
-import { faCode, faGlobe, faFolderOpen } from '@fortawesome/free-solid-svg-icons';
+import { faGithub, faLinkedin, faWhatsapp, faTelegram } from '@fortawesome/free-brands-svg-icons';
+import { faFolderOpen, faLayerGroup, faChartLine, faStopwatch, faCirclePlay } from '@fortawesome/free-solid-svg-icons';
 
 @Component({
   selector: 'app-login',
@@ -11,10 +11,23 @@ export class LoginComponent {
 
   faGitHub = faGithub;
   faLinkedin = faLinkedin;
-  faCode = faCode;
   faWhatsapp = faWhatsapp;
-  faGlobe = faGlobe;
-  faWhatsappSquare = faWhatsappSquare;
   faTelegram = faTelegram;
   faFolderOpen = faFolderOpen;
+
+  year = new Date().getFullYear();
+  version = '1.0';
+
+  features = [
+    { icon: faCirclePlay, label: 'Modules, courses and video classes' },
+    { icon: faChartLine, label: 'Progress tracking and resume' },
+    { icon: faStopwatch, label: 'Timed exams with instant results' },
+    { icon: faLayerGroup, label: 'Spring Boot + Angular + PostgreSQL stack' },
+  ];
+
+  techs = [
+    { label: 'Angular', icon: 'assets/svg/angular-icon.svg', repo: 'https://github.com/luis122448/platform-training-angular' },
+    { label: 'Spring Boot', icon: 'assets/svg/springio-icon.svg', repo: 'https://github.com/luis122448/platform-training-springboot' },
+    { label: 'PostgreSQL', icon: 'assets/svg/postgresql-icon.svg', repo: 'https://github.com/luis122448/platform-training-postgres' },
+  ];
 }
