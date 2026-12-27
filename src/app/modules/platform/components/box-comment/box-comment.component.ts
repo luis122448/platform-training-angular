@@ -108,18 +108,18 @@ export class BoxCommentComponent implements OnInit, OnChanges {
   }
 
   onLikeComment(idComment: number){
-    this.updateVotes(idComment, 1, 0);
+    this.updateVotes(idComment, 1);
   }
 
   onDislikeComment(idComment: number){
-    this.updateVotes(idComment, 0, 1);
+    this.updateVotes(idComment, -1);
   }
 
-  private updateVotes(idComment: number, like: number, dislike: number) {
+  private updateVotes(idComment: number, vote: 1 | -1) {
     if (!idComment) {
       return;
     }
-    this.commentService.putUpdate(idComment, like, dislike).subscribe({
+    this.commentService.putVote(idComment, vote).subscribe({
       next: (data) => {
         if (data.status <= 0) {
           this.dialog.open(DialogErrorAlertComponent, {

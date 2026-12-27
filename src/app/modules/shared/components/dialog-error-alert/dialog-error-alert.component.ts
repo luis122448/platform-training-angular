@@ -62,7 +62,7 @@ export class DialogErrorAlertComponent {
         message: MESSAGE_NO_REQUIRED_FIELDS,
         logMessage: MESSAGE_NO_REQUIRED_FIELDS,
       };
-    } else if (data.status && data.message) {
+    } else if (typeof data.status === "number" && data.message) {
       this.mensaje = data;
     } else {
       this.mensaje = {

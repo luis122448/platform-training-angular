@@ -20,6 +20,7 @@ export interface UserClassModel {
     finalized: boolean;
     advance: number;
     requiredTime: number;
+    duration?: number | null;
     commentModelList: CommentModel[];
     teacherModel: BasicTeacherModel;
 

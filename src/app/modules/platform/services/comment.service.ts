@@ -28,6 +28,12 @@ export class CommentService {
     return this.httpCliente.put<ApiResponseObject<CommentModel>>(`${this.API_URL}${this.PATH_URL}`, { }, { params });
   }
 
+  // Toggle vote for the current user: same vote again removes it, opposite switches
+  putVote(idComment: number, vote: 1 | -1) {
+    const params = new HttpParams().set('idComment', idComment.toString()).set('vote', vote.toString());
+    return this.httpCliente.put<ApiResponseObject<CommentModel>>(`${this.API_URL}${this.PATH_URL}/vote`, {}, { params });
+  }
+
   deleteDelete(idComment: number) {
     let params = new HttpParams().set('idComment', idComment.toString());
     return this.httpCliente.delete<ApiResponseObject<CommentModel>>(`${this.API_URL}${this.PATH_URL}`, { params });

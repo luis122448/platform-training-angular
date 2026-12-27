@@ -163,6 +163,17 @@ export class LoginFormComponent {
     );
   }
 
+  // Demo build: no password recovery / registration backend
+  showNotAvailable(option: 'forgot' | 'register') {
+    const message = option === 'forgot'
+      ? 'La recuperación de contraseña no está disponible en esta demo. Usa el usuario TEST / 1073741824.'
+      : 'El registro de usuarios no está disponible en esta demo. Usa el usuario TEST / 1073741824.';
+    this.dialog.open(DialogErrorAlertComponent, {
+      width: '400px',
+      data: { status: 0, message },
+    });
+  }
+
   public onCodeInputChange(index: number, event: any): void {
     const value = event.target.value;
 

@@ -23,17 +23,18 @@ export class DefaultValuesService {
   }
 
   public setCookieValue(key: string, value: any): void{
-    this.cookieService.delete(key)
+    this.cookieService.delete(key, '/')
     const cookieValue = JSON.stringify(value)
-    this.cookieService.set(key, cookieValue)
+    this.cookieService.set(key, cookieValue, { path: '/' })
   }
 
   public setCookie(key: string, value: string): void {
-    this.cookieService.set(key, value);
+    // App-wide path, so a setting saved on one route applies to every route
+    this.cookieService.set(key, value, { expires: 365, path: '/' });
   }
 
   public removeCookie(key: string): void {
-    this.cookieService.delete(key);
+    this.cookieService.delete(key, '/');
   }
 
   public getLocalStorageValue(key: string): any {

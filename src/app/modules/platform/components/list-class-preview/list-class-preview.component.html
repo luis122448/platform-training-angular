@@ -27,13 +27,15 @@
             <span class="sub-sub-title-text">{{ item?.title }}</span>
           </div>
           <div class="h-auto w-full my-auto flex flex-row px-4">
-            <app-font-icon
-              [optionIcon]="'clock'"
-              [colorIcon]="'gray'"
-              [sizeIcon]="'sm'"
-              [isBox]="false"
-            ></app-font-icon>
-            <span class="basic-text block">{{ "07:21 min" }}</span>
+            <ng-container *ngIf="formatDuration(item?.duration) as duration">
+              <app-font-icon
+                [optionIcon]="'clock'"
+                [colorIcon]="'gray'"
+                [sizeIcon]="'sm'"
+                [isBox]="false"
+              ></app-font-icon>
+              <span class="basic-text block">{{ duration }}</span>
+            </ng-container>
           </div>
           <div class="absolute top-1 right-4" *ngIf="item?.finalized">
             <app-font-icon

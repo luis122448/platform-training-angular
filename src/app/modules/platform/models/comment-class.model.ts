@@ -10,6 +10,7 @@ export interface CommentModel {
   specialDate?: string;
   likeComment: number;
   dislikeComment: number;
+  userVote?: number;
   markdownContent: string;
   commentModelList: CommentModel[];
 }

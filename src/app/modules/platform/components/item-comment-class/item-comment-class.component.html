@@ -13,7 +13,7 @@
       <app-font-icon
         [colorIcon]="'sky'"
         [sizeIcon]="'lg'"
-        [optionIcon]="'heart'"
+        [optionIcon]="commentClass?.userVote === 1 ? 'heart-solid' : 'heart'"
         [isBox]="false"
         class="mx-auto"
         (click)="likeComment(commentClass?.idComment)"
@@ -70,7 +70,7 @@
             <app-font-icon
               [colorIcon]="'sky'"
               [sizeIcon]="'lg'"
-              [optionIcon]="'heart'"
+              [optionIcon]="item.userVote === 1 ? 'heart-solid' : 'heart'"
               [isBox]="false"
               class="mx-auto"
               (click)="likeComment(item.idComment)"

@@ -1,7 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { IconDefinition, SizeProp } from '@fortawesome/fontawesome-svg-core';
 import { faCircle, faFlag, faHeart, faImage, faClock, faEye, faEyeSlash } from '@fortawesome/free-regular-svg-icons';
-import { faReply, faAnglesDown, faBold, faItalic,faUnderline,faCode,faLink, faQuoteLeft,faListUl, faListOl } from '@fortawesome/free-solid-svg-icons';
+import { faHeart as faHeartSolid, faReply, faAnglesDown, faBold, faItalic,faUnderline,faCode,faLink, faQuoteLeft,faListUl, faListOl } from '@fortawesome/free-solid-svg-icons';
 import { Colors, COLORICON, COLORICONBOX } from '../../models/color.model';
 
 @Component({
@@ -46,6 +46,8 @@ export class FontIconComponent implements OnInit {
         return faCircle;
       case 'heart':
         return faHeart;
+      case 'heart-solid':
+        return faHeartSolid;
       case 'reply':
         return faReply;
       case 'angles-down':

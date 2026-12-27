@@ -42,38 +42,29 @@ export class ItemCommentClassComponent implements OnInit{
   }
 
   likeComment(idComment: number | undefined) {
-    if (idComment && this.commentClass) {
-      if (this.commentClass.idComment == idComment) {
-        this.commentClass.likeComment++;
-        this.commentService.putUpdate(idComment, 1, 0).subscribe({
-          next: (data) =>{
-            if (data.status <= 0) {
-              this.dialog.open(DialogErrorAlertComponent, {
-                width: '400px',
-                data: data,
-              });
-            }
-          },
-          error: () => { },
-        });
-      } else {
-        this.commentClass.commentModelList.forEach((comment) => {
-          if (comment.idComment == idComment) {
-            comment.likeComment++;
-            this.commentService.putUpdate(idComment, 1, 0).subscribe({
-              next: (data) =>{
-                if (data.status <= 0) {
-                  this.dialog.open(DialogErrorAlertComponent, {
-                    width: '400px',
-                    data: data,
-                  });
-                }
-              },
-              error: () => { },
-            });
-          }
-        });
-      }
+    if (!idComment || !this.commentClass) {
+      return;
     }
+    const target = this.commentClass.idComment == idComment
+      ? this.commentClass
+      : this.commentClass.commentModelList.find((comment) => comment.idComment == idComment);
+    if (!target) {
+      return;
+    }
+    this.commentService.putVote(idComment, 1).subscribe({
+      next: (data) => {
+        if (data.status <= 0 || !data.object) {
+          this.dialog.open(DialogErrorAlertComponent, {
+            width: '400px',
+            data: data,
+          });
+          return;
+        }
+        target.likeComment = data.object.likeComment ?? target.likeComment;
+        target.dislikeComment = data.object.dislikeComment ?? target.dislikeComment;
+        target.userVote = data.object.userVote ?? 0;
+      },
+      error: () => { },
+    });
   }
 }
