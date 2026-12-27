@@ -4,47 +4,55 @@
   (mouseleave)="setOpen(false)"
   [class.sidebar-left-open]="openSidebar"
 >
-  <section class="menu-sidebar">
-    <article class="menu-sidebar-icon h-10 w-10">
+  <!-- Course header: icon, title and overall progress -->
+  <section class="pb-3">
+    <div class="flex items-center gap-3">
       <img
         [src]="userCourseModel?.urlIcon"
         [alt]="userCourseModel?.title"
-        class="object-fill h-10 w-10 rounded-full"
+        class="h-10 w-10 shrink-0 rounded-full object-fill"
       />
-    </article>
-    <span class="menu-sidebar-text" [class.display-none]="!openSidebar">
-      {{ userCourseModel?.title }}
-    </span>
-  </section>
-  <section>
-    <ol
-      class="px-2 py-4 relative text-gray-500 border-gray-200 dark:border-gray-700 dark:text-gray-400"
-    >
-      <div *ngFor="let item of listUserClassModel">
-        <div *ngIf="item.position > 1">
-          <div
-            class="absolute left-6 pointer-events-none h-12 w-0.5"
-            [ngClass]="{
-              'bg-green-700': item.finalized || item.completed,
-              'bg-slate-600': !(item.finalized || item.completed)
-            }"
-          ></div>
-          <div
-            class="absolute left-6 pointer-events-none h-6 w-0.5"
-            [ngClass]="{
-              'bg-green-700': item.finalized || item.completed,
-              'bg-slate-600': !(item.finalized || item.completed)
-            }"
-          ></div>
-        </div>
-        <app-item-list-class
-          [isOpenSidebar]="openSidebar"
-          (click)="onClickClass(item.idClass, item.typeClass)"
-          [objectUserClassModel]="item"
-        ></app-item-list-class>
+      <div class="min-w-0 flex-1" [class.display-none]="!openSidebar">
+        <p class="m-0 text-xs font-semibold leading-snug text-slate-900 dark:text-gray-200">
+          {{ userCourseModel?.title }}
+        </p>
+        <p class="m-0 mt-0.5 text-[11px] text-slate-500 dark:text-slate-400" *ngIf="summary.total">
+          {{ summary.finished }} de {{ summary.total }} clases
+        </p>
       </div>
+    </div>
+    <div class="mt-3" *ngIf="summary.total">
+      <div [class.display-none]="!openSidebar">
+        <div class="mb-1 flex items-center justify-between text-[11px]">
+          <span class="text-slate-500 dark:text-slate-400">Avance del curso</span>
+          <span class="font-semibold text-slate-800 dark:text-gray-200">{{ summary.advance }}%</span>
+        </div>
+      </div>
+      <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" [title]="summary.advance + '% del curso'">
+        <div
+          class="h-full rounded-full transition-all duration-500"
+          [ngClass]="summary.advance >= 100 ? 'bg-green-600' : 'bg-sky-500'"
+          [style.width.%]="summary.advance"
+        ></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Timeline -->
+  <section>
+    <ol class="m-0 list-none py-3 pl-0">
+      <li *ngFor="let row of rows; trackBy: trackRow" [attr.data-current]="row.item.idClass === currentIdClass">
+        <app-item-list-class
+          [objectUserClassModel]="row.item"
+          [row]="row"
+          [isCurrent]="row.item.idClass === currentIdClass"
+          [isOpenSidebar]="openSidebar"
+          (click)="onClickClass(row.item.idClass, row.item.typeClass)"
+        ></app-item-list-class>
+      </li>
     </ol>
   </section>
+
   <section class="menu-sidebar">
     <article class="menu-sidebar-icon h-10 w-10">
       <img

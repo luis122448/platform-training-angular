@@ -1,53 +1,81 @@
-<section
-  class="menu-sidebar"
-  *ngIf="objectUserClassModel?.typeClass !== 'TAG'; else isDividerSection"
->
-  <section [ngSwitch]="status" class="menu-sidebar-icon">
-    <div *ngSwitchCase="'complete'">
-      <app-font-icon
-        [optionIcon]="'circle'"
-        [colorIcon]="'green'"
-        [isDivider]="false"
-        [sizeIcon]="'lg'"
-        [number]="objectUserClassModel?.position || 0"
-      ></app-font-icon>
+<!-- Section header (TAG): flag box + uppercase label + completed/total -->
+<section *ngIf="isSection; else classRow" class="timeline-row px-1.5 pt-3 pb-1">
+  <span class="timeline-line" [class.timeline-line-first]="row?.first" [class.timeline-line-last]="row?.last"></span>
+  <div class="timeline-node bg-sky-700 text-white">
+    <fa-icon [icon]="faFlag" size="sm"></fa-icon>
+  </div>
+  <div class="min-w-0 flex-1" [class.display-none]="!isOpenSidebar">
+    <div class="flex items-center justify-between gap-2">
+      <p class="m-0 text-xs font-semibold leading-snug text-sky-800 dark:text-sky-400">
+        {{ objectUserClassModel?.title }}
+      </p>
+      <span
+        *ngIf="row?.sectionTotal"
+        class="shrink-0 text-[10px] font-semibold"
+        [ngClass]="row!.sectionDone === row!.sectionTotal ? 'text-green-600 dark:text-green-400' : 'text-slate-500 dark:text-slate-400'"
+        >{{ row?.sectionDone }}/{{ row?.sectionTotal }}</span
+      >
     </div>
-    <div *ngSwitchCase="'incomplete'">
-      <app-font-icon
-        [optionIcon]="'circle'"
-        [colorIcon]="'sky'"
-        [isDivider]="false"
-        [sizeIcon]="'lg'"
-        [number]="objectUserClassModel?.position || 0"
-      ></app-font-icon>
-    </div>
-    <div *ngSwitchCase="'notShow'">
-      <app-font-icon
-        [optionIcon]="'circle'"
-        [colorIcon]="'gray'"
-        [isDivider]="false"
-        [sizeIcon]="'lg'"
-        [number]="objectUserClassModel?.position || 0"
-      ></app-font-icon>
-    </div>
-    <div *ngSwitchDefault></div>
-  </section>
-  <span class="menu-sidebar-text" [class.display-none]="!isOpenSidebar">{{
-    objectUserClassModel?.title
-  }}<span class="basic-text whitespace-nowrap" *ngIf="status !== 'notShow'"> · {{ percent }}%</span></span>
+  </div>
 </section>
-<ng-template #isDividerSection>
-  <section class="menu-sidebar">
-    <article class="menu-sidebar-icon">
-      <app-font-icon
-        [optionIcon]="'flag'"
-        [colorIcon]="'sky'"
-        [isDivider]="true"
-        [number]="objectUserClassModel?.position || 0"
-      ></app-font-icon>
-    </article>
-    <span class="menu-sidebar-text" [class.display-none]="!isOpenSidebar">{{
-      objectUserClassModel?.title
-    }}</span>
+
+<!-- Class row: status node + title + progress line -->
+<ng-template #classRow>
+  <section
+    class="timeline-row group cursor-pointer rounded-md px-1.5 py-1.5 transition-colors"
+    [ngClass]="isCurrent
+      ? 'bg-sky-100 dark:bg-sky-900/40'
+      : 'hover:bg-slate-200/70 dark:hover:bg-slate-800'"
+    [title]="objectUserClassModel?.title + (status === 'complete' ? ' · Completada' : status === 'incomplete' ? ' · ' + percent + '% visto' : '')"
+  >
+    <span
+      class="timeline-line"
+      [class.timeline-line-done]="status === 'complete'"
+      [class.timeline-line-first]="row?.first"
+      [class.timeline-line-last]="row?.last"
+    ></span>
+    <div
+      class="timeline-node"
+      [class.timeline-node-current]="isCurrent"
+      [ngClass]="{
+        'bg-green-700 text-white': status === 'complete',
+        'bg-sky-700 text-white': status === 'incomplete',
+        'bg-slate-300 text-slate-700 dark:bg-slate-700 dark:text-gray-200': status === 'notShow'
+      }"
+    >
+      <fa-icon *ngIf="status === 'complete'; else numberTpl" [icon]="faCheck" size="sm"></fa-icon>
+      <ng-template #numberTpl>
+        <span class="text-[11px] font-semibold">{{ row?.number || objectUserClassModel?.position }}</span>
+      </ng-template>
+      <!-- Mini progress inside the node: visible even with the sidebar collapsed -->
+      <span *ngIf="status === 'incomplete'" class="absolute inset-x-1 bottom-1 h-0.5 overflow-hidden rounded-full bg-white/30">
+        <span class="block h-full rounded-full bg-white" [style.width.%]="percent"></span>
+      </span>
+    </div>
+    <div class="min-w-0 flex-1" [class.display-none]="!isOpenSidebar">
+      <p
+        class="m-0 text-xs leading-snug"
+        [ngClass]="isCurrent
+          ? 'font-semibold text-sky-800 dark:text-sky-300'
+          : 'font-semibold text-slate-900 dark:font-normal dark:text-gray-200'"
+      >
+        {{ objectUserClassModel?.title }}
+      </p>
+      <div class="mt-1 flex items-center gap-2 text-[10px]">
+        <ng-container [ngSwitch]="status">
+          <span *ngSwitchCase="'complete'" class="font-medium text-green-700 dark:text-green-400">Completada</span>
+          <ng-container *ngSwitchCase="'incomplete'">
+            <span class="h-1 flex-1 overflow-hidden rounded-full bg-slate-300 dark:bg-slate-700">
+              <span class="block h-full rounded-full bg-sky-500" [style.width.%]="percent"></span>
+            </span>
+            <span class="shrink-0 font-medium text-sky-700 dark:text-sky-400">{{ percent }}%</span>
+          </ng-container>
+          <span *ngSwitchDefault class="text-slate-500 dark:text-slate-400">{{ isCurrent ? 'Reproduciendo' : (durationLabel || 'Sin iniciar') }}</span>
+        </ng-container>
+        <span *ngIf="isCurrent && status !== 'notShow'" class="shrink-0 text-sky-700 dark:text-sky-400" title="Reproduciendo">
+          <fa-icon [icon]="faPlay" size="xs"></fa-icon>
+        </span>
+      </div>
+    </div>
   </section>
 </ng-template>

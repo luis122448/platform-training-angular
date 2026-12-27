@@ -73,7 +73,7 @@
 .rigth-container {
   @apply z-10 h-full w-[80px]
   lg:w-[200px]
-  xl:w-[400px]
+  xl:w-[360px]
   2xl:w-[400px];
 }
 
@@ -180,10 +180,28 @@
   pre, code { @apply whitespace-pre-wrap break-words; }
 }
 
-// Class page center column: as wide as a 16:9 player that is ~60% of the available height
+// Class page center column: the video is the focus, so it takes the whole column width,
+// capped only so a 16:9 player still fits the visible height (with the class title just below)
 .class-content {
   @apply mx-auto w-full pb-8;
-  max-width: min(1280px, calc((100vh - 150px) * 1.0667));
+  max-width: min(1680px, calc((100vh - 150px - 80px) * 16 / 9));
+}
+
+// Class page (md and up): the centre column takes all the room the two sidebars leave
+@media (min-width: 768px) {
+  body .main-container.class-page .body-container {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    margin: 0;
+    padding: 10px 1rem 0;
+  }
+}
+
+@media (min-width: 1280px) {
+  body .main-container.class-page .body-container {
+    padding: 10px 1.5rem 0;
+  }
 }
 
 // ---- Phones (< md) ----

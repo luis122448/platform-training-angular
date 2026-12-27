@@ -1,0 +1,51 @@
+// Vertical timeline: each row draws its own connector behind the 32px node,
+// so rows can have any height (titles wrap, progress line below).
+.timeline-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.timeline-line {
+  position: absolute;
+  left: calc(0.375rem + 15px); // row padding + centre of the 32px node
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  pointer-events: none;
+  @apply bg-slate-300 dark:bg-slate-700;
+}
+
+.timeline-line-done {
+  @apply bg-green-700;
+}
+
+.timeline-line-first {
+  top: 50%;
+}
+
+.timeline-line-last {
+  bottom: 50%;
+}
+
+.timeline-node {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: 2rem;
+  width: 2rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  transition: transform 150ms;
+}
+
+.timeline-row:hover .timeline-node {
+  transform: scale(1.08);
+}
+
+.timeline-node-current {
+  @apply ring-2 ring-sky-400 ring-offset-2 ring-offset-slate-50 dark:ring-offset-slate-900;
+}
