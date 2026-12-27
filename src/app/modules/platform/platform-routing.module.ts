@@ -18,41 +18,49 @@ const routes: Routes = [
   },
   {
     path: 'home',
+    title: 'Mis módulos',
     canActivate: [ AuthGuard ],
     component: PlatformHomeComponent
   },
   {
     path: 'module/:idModule',
+    title: 'Módulo',
     canActivate: [ AuthGuard ],
     component: PlatformModuleComponent
   },
   {
     path: 'course/:idCourse',
+    title: 'Curso',
     canActivate: [ AuthGuard ],
     component : PlatformCourseComponent
   },
   {
     path: 'class/:idClass',
+    title: 'Clase',
     canActivate: [ AuthGuard ],
     component : PlatformVideoComponent
   },
   {
     path: 'exam-preview/:idCourse',
+    title: 'Examen',
     canActivate: [ AuthGuard ],
     component : PlatformExamPreviewComponent
   },
   {
     path: 'exam/:idExam',
+    title: 'Examen en curso',
     canActivate: [ AuthGuard ],
     component: PlatformExamComponent
   },
   {
     path: 'exam-result/:idExam',
+    title: 'Resultado del examen',
     canActivate: [ AuthGuard ],
     component: PlatformExamResultComponent
   },
   {
     path: 'quest-result/:idQuest',
+    title: 'Resultado',
     canActivate: [ AuthGuard ],
     component: PlatformQuestResultComponent
   }

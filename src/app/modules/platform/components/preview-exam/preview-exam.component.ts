@@ -2,6 +2,7 @@ import { Dialog } from '@angular/cdk/dialog';
 import { Component, Input } from '@angular/core';
 import { Router } from '@angular/router';
 import { ExamModel, ExamResultModel } from '@platform-model/exam-model';
+import { DialogQuestionComponent } from '@shared-component/dialog-question/dialog-question.component';
 import { DialogErrorAlertComponent } from '@shared-component/dialog-error-alert/dialog-error-alert.component';
 
 @Component({
@@ -44,7 +45,18 @@ export class PreviewExamComponent {
       });
       return;
     }
-    this.router.navigate(['/platform/exam', exam.idExam], { queryParams: { idCourse: exam.idCourse } });
+    const left = (exam.maxAttempts || 0) - this.attemptsUsed;
+    this.dialog.open<boolean>(DialogQuestionComponent, {
+      width: '400px',
+      data: {
+        status: 0,
+        message: `¿Deseas comenzar el examen? Tendrás ${exam.time} minutos y usarás 1 de tus ${left} intento(s) disponibles.`,
+      },
+    }).closed.subscribe(confirmed => {
+      if (confirmed) {
+        this.router.navigate(['/platform/exam', exam.idExam], { queryParams: { idCourse: exam.idCourse } });
+      }
+    });
   }
 
   onBackToCourse() {

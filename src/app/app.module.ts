@@ -1,3 +1,5 @@
+import { TitleStrategy } from '@angular/router';
+import { AppTitleStrategy } from './utils/app-title.strategy';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AppRoutingModule } from './app-routing.module';
@@ -23,6 +25,7 @@ import { ErrorInterceptor } from '@interceptor/error.interceptor';
     SharedModule
   ],
   providers: [
+    { provide: TitleStrategy, useClass: AppTitleStrategy },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: TokenInterceptor,

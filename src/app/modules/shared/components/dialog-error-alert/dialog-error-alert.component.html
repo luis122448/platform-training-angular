@@ -1,119 +1,30 @@
-<ng-container [ngSwitch]="this.mensaje.status">
-  <section
-    *ngSwitchCase="1"
-    class="dialog-alert-container"
-  >
-    <div class="flex justify-center">
-      <fa-icon [icon]="faCircleMinus" size="2xl" class="text-sky-600"></fa-icon>
-    </div>
-    <div class="text-inline text-center font-semibold dark:font-normal">{{ this.mensaje.message }}</div>
-    <div class="flex justify-center gap-x-4">
-      <app-button-standard
-        (click)="onClose()"
-        colorBtn="sky"
-        optionBtn="close"
-        typeBtn="button"
-      >
-        Close
-      </app-button-standard>
-    </div>
-  </section>
-  <section
-    *ngSwitchCase="0"
-    class="dialog-alert-container"
-  >
-    <div class="flex justify-center">
-      <fa-icon [icon]="faCircleInfo" size="2xl" class="text-sky-600"></fa-icon>
-    </div>
-    <div class="text-inline text-center font-semibold dark:font-normal">{{ this.mensaje.message }}</div>
-    <div class="flex justify-center gap-x-4">
-      <app-button-standard
-        (click)="onClose()"
-        colorBtn="sky"
-        optionBtn="close"
-        typeBtn="button"
-      >
-        Close
-      </app-button-standard>
-    </div>
-  </section>
-  <section
-    *ngSwitchCase="-1"
-    class="dialog-alert-container"
-  >
-    <div class="flex justify-center">
-      <fa-icon
-        [icon]="faCircleExclamation"
-        size="2xl"
-        class="text-yellow-700"
-      ></fa-icon>
-    </div>
-    <div class="text-inline text-center font-semibold dark:font-normal">{{ this.mensaje.message }}</div>
-    <div class="flex justify-center gap-x-4">
-      <app-button-standard
-        (click)="onClose()"
-        colorBtn="sky"
-        optionBtn="close"
-        typeBtn="button"
-      >
-        Close
-      </app-button-standard>
-      <app-button-standard
-        *ngIf="this.mensaje.logMessage!"
-        (click)="onWarning()"
-        colorBtn="yellow"
-        optionBtn="info"
-        typeBtn="button"
-      >
-        Warning
-      </app-button-standard>
-    </div>
-    <div
-      *ngIf="this.varWarning"
-      class="flex flex-col w-auto rounded-lg bg-yellow-50 mt-4 p-2 font-medium text-yellow-800 dark:bg-gray-800 dark:text-yellow-300 text-wrap"
-    >
-      <span class="font-semibold">Cause :</span>
-      <span class="text-start block break-all">{{ this.mensaje.logMessage }}</span>
-    </div>
-  </section>
-  <ng-template ngSwitchDefault>
-    <section
-      class="dialog-alert-container"
-    >
-      <div class="flex justify-center">
-        <fa-icon
-          [icon]="faCircleXmark"
-          size="2xl"
-          class="text-red-600"
-        ></fa-icon>
+<section class="app-dialog" role="alertdialog" aria-labelledby="app-dialog-title" aria-describedby="app-dialog-message">
+  <div class="app-dialog-icon" [ngClass]="'app-dialog-icon--' + tone" aria-hidden="true">
+    <fa-icon [icon]="toneIcon"></fa-icon>
+  </div>
+  <h2 id="app-dialog-title" class="app-dialog-title">{{ title }}</h2>
+  <p id="app-dialog-message" class="app-dialog-message">{{ mensaje.message }}</p>
+
+  <div class="app-dialog-actions">
+    <button type="button" class="app-btn app-btn--primary" cdkFocusInitial (click)="onClose()">
+      {{ tone === 'error' ? 'Cerrar' : 'Entendido' }}
+    </button>
+  </div>
+
+  <ng-container *ngIf="mensaje.logMessage">
+    <button type="button" class="app-dialog-details-toggle" (click)="toggleDetails()" [attr.aria-expanded]="showDetails">
+      {{ showDetails ? 'Ocultar detalles' : 'Ver detalles' }}
+      <fa-icon [icon]="faChevronDown" size="xs" class="transition-transform" [class.rotate-180]="showDetails"></fa-icon>
+    </button>
+    <div class="app-dialog-details" *ngIf="showDetails">
+      <div class="mb-2 flex items-center justify-between">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Detalles técnicos</span>
+        <button type="button" class="inline-flex items-center gap-1 text-[11px] font-medium text-sky-700 hover:underline dark:text-sky-400" (click)="copyDetails()">
+          <fa-icon [icon]="copied ? faCheck : faCopy" size="xs"></fa-icon>
+          {{ copied ? 'Copiado' : 'Copiar' }}
+        </button>
       </div>
-      <div class="text-inline text-center font-semibold dark:font-normal">{{ this.mensaje.message }}</div>
-      <div class="flex justify-center gap-x-4">
-        <app-button-standard
-          (click)="onClose()"
-          colorBtn="sky"
-          optionBtn="close"
-          typeBtn="button"
-        >
-          Close
-        </app-button-standard>
-        <app-button-standard
-          *ngIf="this.mensaje.logMessage!"
-          (click)="onReport()"
-          colorBtn="red"
-          optionBtn="report"
-          typeBtn="button"
-        >
-          Report
-        </app-button-standard>
-      </div>
-      <div
-        *ngIf="this.varError"
-        class="flex flex-col w-auto rounded-lg bg-red-50 mt-4 p-2 font-medium text-red-800 dark:bg-gray-800 dark:text-red-400 text-wrap"
-      >
-        <span class="font-semibold">Cause :</span>
-        <span class="text-start block break-all">{{ this.mensaje.logMessage }}</span>
-      </div>
-    </section>
-  </ng-template>
-</ng-container>
+      <pre>{{ mensaje.logMessage }}</pre>
+    </div>
+  </ng-container>
+</section>

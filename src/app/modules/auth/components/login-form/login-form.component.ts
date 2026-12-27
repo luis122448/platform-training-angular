@@ -190,10 +190,10 @@ export class LoginFormComponent {
   private onAuthenticated(metadata: MetadataModel | null) {
     this.defaultValueService.setLocalStorageValue('metadata', metadata);
     this.router.navigate(['/platform/home']);
-    this.matSnackBar.openFromComponent(
-      MatsnackbarSuccessComponent,
-      MatSnackBarSuccessConfig
-    );
+    this.matSnackBar.openFromComponent(MatsnackbarSuccessComponent, {
+      ...MatSnackBarSuccessConfig,
+      data: 'Bienvenido a Platform Training',
+    });
   }
 
   public onCodeInputChange(index: number, event: any): void {

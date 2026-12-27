@@ -130,10 +130,10 @@ export class BoxCommentComponent implements OnInit, OnChanges {
             data: data,
           });
         } else {
-          this.matSnackBar.openFromComponent(
-            MatsnackbarSuccessComponent,
-            MatSnackBarSuccessConfig
-          );
+          this.matSnackBar.openFromComponent(MatsnackbarSuccessComponent, {
+            ...MatSnackBarSuccessConfig,
+            data: this.idCommentRef ? 'Respuesta publicada' : 'Comentario publicado',
+          });
           this.markdownContent?.setValue('');
           this.isPreview = false;
           this.registerComment.emit({ ...commentRegister, idComment: data.object?.idComment || 0 });

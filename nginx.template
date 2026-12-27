@@ -9,7 +9,7 @@ server {
     gzip_vary on;
     gzip_min_length 256;
     gzip_proxied any;
-    gzip_types text/plain text/css application/json application/javascript text/javascript text/xml application/xml image/svg+xml;
+    gzip_types text/plain text/css application/json application/javascript text/javascript text/xml application/xml image/svg+xml application/manifest+json image/x-icon;
 
     # Backend API (same origin): /backend-api/* -> ${API_URL}/*
     location /backend-api/ {
@@ -31,6 +31,19 @@ server {
     # Hashed build output: cache for a long time
     location ~* "\.[0-9a-f]{16,}\.(js|css)$" {
       add_header Cache-Control "public, max-age=31536000, immutable";
+      try_files $uri =404;
+    }
+
+    # SEO / PWA files at the root: explicit mime for the manifest, short cache
+    location = /site.webmanifest {
+      types { }
+      default_type application/manifest+json;
+      add_header Cache-Control "public, max-age=86400";
+      try_files $uri =404;
+    }
+
+    location ~* ^/(favicon\.ico|robots\.txt|sitemap\.xml)$ {
+      add_header Cache-Control "public, max-age=86400";
       try_files $uri =404;
     }
 

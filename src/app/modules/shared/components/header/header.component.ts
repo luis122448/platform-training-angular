@@ -40,7 +40,7 @@ export class HeaderComponent {
   openDialogSesion(){
     const dialogCloseSesion = this.dialog.open(DialogDeleteQuestionComponent,{
       width: '400px',
-      data: { status: -1, message: '¿Está seguro de cerrar sesión?' }
+      data: { status: 0, message: '¿Seguro que deseas cerrar sesión? Tendrás que volver a ingresar con tu usuario.' }
     })
     dialogCloseSesion.closed
     .subscribe(data =>{

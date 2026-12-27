@@ -11,6 +11,7 @@ const routes: Routes = [
   },
   {
     path: 'login',
+    title: 'Iniciar sesión',
     canActivate: [ RedirectGuard ],
     component: LoginComponent
   }

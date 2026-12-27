@@ -12,7 +12,7 @@ export class DialogQuestionComponent {
   faCircleQuestion = faCircleQuestion
   mensaje: Mensaje = {
     status: -3,
-    message: 'El mensaje de Error no llego al componente, revisar el codigo'
+    message: 'Ocurrió un problema al procesar tu solicitud. Inténtalo de nuevo.'
   }
 
   constructor(
