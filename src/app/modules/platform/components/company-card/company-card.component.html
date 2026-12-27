@@ -1,0 +1,78 @@
+<aside class="card-default flex flex-col gap-4 p-5" *ngIf="profile() as company">
+  <!-- Brand -->
+  <div class="flex items-center gap-3">
+    <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-white p-1.5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">
+      <img *ngIf="company.urlLogo; else noLogo" [src]="company.urlLogo" [alt]="company.tradeName" class="h-full w-full object-contain" />
+      <ng-template #noLogo><fa-icon [icon]="faBuilding" size="lg" class="text-sky-700"></fa-icon></ng-template>
+    </div>
+    <div class="min-w-0 space-y-0.5">
+      <p class="basic-text">Academia de</p>
+      <h3 class="sub-title-text break-words">{{ company.tradeName }}</h3>
+      <p class="m-0 text-[11px] text-slate-500 dark:text-slate-400" *ngIf="company.legalName">
+        {{ company.legalName }}<ng-container *ngIf="company.ruc"> · RUC {{ company.ruc }}</ng-container>
+      </p>
+    </div>
+  </div>
+
+  <p class="m-0 text-sm font-medium text-sky-800 dark:text-sky-400" *ngIf="company.tagline">{{ company.tagline }}</p>
+
+  <!-- Key figures -->
+  <div class="grid grid-cols-3 gap-2 text-center">
+    <div class="rounded-md bg-slate-100 px-1 py-2 dark:bg-slate-900" *ngIf="company.yearsInMarket">
+      <fa-icon [icon]="faCalendarCheck" class="text-sky-700 dark:text-sky-400"></fa-icon>
+      <p class="m-0 text-lg font-bold text-slate-800 dark:text-gray-200">{{ company.yearsInMarket }}+</p>
+      <p class="basic-text">Años</p>
+    </div>
+    <div class="rounded-md bg-slate-100 px-1 py-2 dark:bg-slate-900" *ngIf="company.modulesCount">
+      <fa-icon [icon]="faCubes" class="text-sky-700 dark:text-sky-400"></fa-icon>
+      <p class="m-0 text-lg font-bold text-slate-800 dark:text-gray-200">{{ company.modulesCount }}</p>
+      <p class="basic-text">Módulos ERP</p>
+    </div>
+    <div class="rounded-md bg-slate-100 px-1 py-2 dark:bg-slate-900" *ngIf="company.clientsLabel">
+      <fa-icon [icon]="faBuilding" class="text-sky-700 dark:text-sky-400"></fa-icon>
+      <p class="m-0 text-lg font-bold text-slate-800 dark:text-gray-200">{{ company.clientsLabel }}</p>
+      <p class="basic-text">Empresas</p>
+    </div>
+  </div>
+
+  <!-- About -->
+  <div class="space-y-2" *ngIf="company.description">
+    <p class="basic-text m-0 leading-relaxed" [class.line-clamp-3]="!showMore">{{ company.description }}</p>
+    <ng-container *ngIf="showMore">
+      <div *ngIf="company.mission">
+        <p class="sub-sub-title-text m-0">Misión</p>
+        <p class="basic-text m-0 leading-relaxed">{{ company.mission }}</p>
+      </div>
+      <div *ngIf="company.vision">
+        <p class="sub-sub-title-text m-0">Visión</p>
+        <p class="basic-text m-0 leading-relaxed">{{ company.vision }}</p>
+      </div>
+      <p class="basic-text m-0" *ngIf="company.sectors"><span class="font-semibold">Sectores:</span> {{ company.sectors }}</p>
+    </ng-container>
+    <button type="button" class="text-xs font-semibold text-sky-700 hover:underline dark:text-sky-400" (click)="showMore = !showMore">
+      {{ showMore ? 'Ver menos' : 'Misión y visión' }}
+    </button>
+  </div>
+
+  <hr class="sub-title-line" />
+
+  <!-- Contact -->
+  <ul class="m-0 flex list-none flex-col gap-2 p-0">
+    <li *ngFor="let row of contacts" class="flex items-start gap-2.5 text-xs">
+      <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-100 text-sky-700 dark:bg-slate-900 dark:text-sky-400">
+        <fa-icon [icon]="row.icon" size="sm"></fa-icon>
+      </span>
+      <a *ngIf="row.href; else plain" [href]="row.href" target="_blank" rel="noopener"
+        class="min-w-0 break-words pt-1 text-slate-700 hover:text-sky-700 hover:underline dark:text-gray-300 dark:hover:text-sky-400">{{ row.label }}</a>
+      <ng-template #plain><span class="min-w-0 break-words pt-1 text-slate-700 dark:text-gray-300">{{ row.label }}</span></ng-template>
+    </li>
+  </ul>
+
+  <!-- Social -->
+  <div class="flex flex-wrap gap-2" *ngIf="socials.length">
+    <a *ngFor="let s of socials" [href]="s.href" target="_blank" rel="noopener" [title]="s.label" [attr.aria-label]="s.label"
+      class="flex h-8 w-8 items-center justify-center rounded-md bg-slate-100 text-slate-600 transition-colors hover:bg-sky-700 hover:text-white dark:bg-slate-900 dark:text-gray-300 dark:hover:bg-sky-700">
+      <fa-icon [icon]="s.icon"></fa-icon>
+    </a>
+  </div>
+</aside>

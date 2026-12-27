@@ -1,3 +1,4 @@
+import { CompanyCardComponent } from './components/company-card/company-card.component';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -46,7 +47,8 @@ import { PlatformHomeComponent } from './layouts/platform-home/platform-home.com
     PreviewExamComponent,
     PlatformModuleComponent,
     InfoModuleComponent,
-    PlatformHomeComponent
+    PlatformHomeComponent,
+    CompanyCardComponent
   ],
   imports: [
     CommonModule,

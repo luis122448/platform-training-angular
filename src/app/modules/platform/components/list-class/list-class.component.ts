@@ -74,7 +74,7 @@ export class ListClassComponent implements OnInit, OnChanges, AfterViewChecked {
   }
 
   onClickClass(idClass: number, typeClass: string){
-    if (typeClass === 'CLASS' || typeClass === 'PROMO'){
+    if (typeClass === 'CLASS' || typeClass === 'PROMO' || typeClass === 'FINAL'){
       this.changeSpecificClass.emit(idClass);
     }
   }

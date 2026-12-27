@@ -194,13 +194,14 @@
     min-width: 0;
     width: auto;
     margin: 0;
-    padding: 10px 1rem 0;
+    padding: 10px 1rem 0 0.5rem;
   }
 }
 
 @media (min-width: 1280px) {
   body .main-container.class-page .body-container {
-    padding: 10px 1.5rem 0;
+    // Less room on the left (the sidebar already has its own padding): more width for the video
+    padding: 10px 1.25rem 0 0.5rem;
   }
 }
 
