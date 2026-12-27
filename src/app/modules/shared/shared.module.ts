@@ -4,6 +4,7 @@ import { FontIconComponent } from './components/font-icon/font-icon.component';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { HeaderComponent } from './components/header/header.component';
 import { FooterComponent } from './components/footer/footer.component';
+import { UserAvatarComponent } from './components/user-avatar/user-avatar.component';
 import { MaterialModule } from './material/material.module';
 import { NotFoundComponent } from './components/not-found/not-found.component';
 import { ButtonStandardComponent } from './components/button-standard/button-standard.component';
@@ -28,6 +29,7 @@ import { RatingCountComponent } from './components/rating-count/rating-count.com
     FontIconComponent,
     HeaderComponent,
     FooterComponent,
+    UserAvatarComponent,
     NotFoundComponent,
     ButtonStandardComponent,
     InputSearchStandardComponent,
@@ -61,6 +63,7 @@ import { RatingCountComponent } from './components/rating-count/rating-count.com
     FontIconComponent,
     HeaderComponent,
     FooterComponent,
+    UserAvatarComponent,
     NotFoundComponent,
     ButtonStandardComponent,
     InputSearchStandardComponent,

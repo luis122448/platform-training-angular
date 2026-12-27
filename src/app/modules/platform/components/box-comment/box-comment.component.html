@@ -28,11 +28,7 @@
       </button>
     </section>
     <section class="flex gap-3 p-3">
-      <img
-        [src]="basicUser?.urlPhoto || 'assets/images/platform/avatar-default.svg'"
-        [alt]="basicUser?.name"
-        class="h-9 w-9 shrink-0 rounded-full object-cover"
-      />
+      <app-user-avatar [user]="basicUser" [size]="'md'"></app-user-avatar>
       <textarea
         #textarea
         [hidden]="isPreview"

@@ -1,0 +1,23 @@
+<div class="relative shrink-0" [ngClass]="sizes.box">
+  <img
+    *ngIf="hasPhoto; else initialsAvatar"
+    [src]="user?.urlPhoto"
+    [alt]="displayName"
+    class="h-full w-full rounded-full object-cover"
+    (error)="photoFailed = true"
+  />
+  <ng-template #initialsAvatar>
+    <span
+      class="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br from-sky-600 to-blue-800 font-bold tracking-wide text-white shadow-sm"
+      [ngClass]="sizes.text"
+      [title]="displayName"
+      >{{ initials }}</span
+    >
+  </ng-template>
+  <span
+    *ngIf="online"
+    class="absolute bottom-0 right-0 rounded-full bg-green-500 ring-2 ring-slate-100 dark:ring-slate-900"
+    [ngClass]="sizes.dot"
+    title="Online"
+  ></span>
+</div>

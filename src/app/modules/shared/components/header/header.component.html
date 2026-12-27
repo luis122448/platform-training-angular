@@ -46,15 +46,32 @@
       <app-theme-switcher></app-theme-switcher>
     </div>
     <div class="h-8 w-px bg-slate-300 dark:bg-slate-700"></div>
-    <div class="flex items-center gap-2" *ngIf="user">
-      <img
-        [src]="user.urlPhoto || 'assets/images/platform/avatar-default.svg'"
-        [alt]="user.username"
-        class="h-9 w-9 rounded-full border-2 border-slate-400 object-cover"
-      />
-      <div class="hidden flex-col leading-tight lg:flex">
-        <span class="text-sm font-semibold text-slate-800 dark:text-gray-200">{{ user.name || user.username }}</span>
-        <span class="text-xs text-slate-500 dark:text-gray-400">{{ user.role }}</span>
+    <!-- User card (Smart-Shell style) -->
+    <div class="flex items-center gap-3" *ngIf="user">
+      <app-user-avatar [user]="user" [size]="'lg'" [online]="true"></app-user-avatar>
+      <div class="hidden min-w-0 space-y-0.5 lg:block">
+        <p class="m-0 max-w-[160px] truncate text-sm font-semibold text-slate-800 dark:text-gray-100" [title]="displayName">
+          {{ displayName }}
+        </p>
+        <p class="m-0 flex items-center space-x-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+          <span class="font-mono">{{ user.username }}</span>
+          <span
+            *ngIf="isDemoProfile; else roleChip"
+            class="rounded bg-sky-100 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-sky-800 dark:bg-sky-900/60 dark:text-sky-300"
+            >Demo profile</span
+          >
+          <ng-template #roleChip>
+            <span
+              *ngIf="user.role"
+              class="rounded bg-slate-200 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-slate-600 dark:bg-slate-700 dark:text-slate-300"
+              >{{ user.role }}</span
+            >
+          </ng-template>
+        </p>
+        <p class="m-0 flex items-center text-[11px] text-green-600 dark:text-green-400">
+          <span class="me-1 inline-block h-1.5 w-1.5 rounded-full bg-green-500"></span>
+          Online
+        </p>
       </div>
     </div>
     <button

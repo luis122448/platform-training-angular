@@ -12,11 +12,7 @@
         <!-- Profile and overall progress -->
         <aside class="card-default flex flex-col gap-4 p-5">
           <div class="flex items-center gap-3">
-            <img
-              class="h-14 w-14 shrink-0 rounded-full border-2 border-slate-400 object-cover"
-              [src]="user()?.urlPhoto || 'assets/images/platform/avatar-default.svg'"
-              [alt]="user()?.username"
-            />
+            <app-user-avatar [user]="user()" [size]="'xl'" [online]="true"></app-user-avatar>
             <div class="min-w-0 space-y-1">
               <p class="basic-text">Bienvenido de nuevo</p>
               <h2 class="title-text break-words">Hola, {{ firstName }}</h2>
