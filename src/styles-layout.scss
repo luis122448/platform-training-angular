@@ -205,13 +205,14 @@
   }
 }
 
+// Theme switcher in the header: icon only (minimal header)
+.header-theme {
+  .menu-sidebar { @apply flex h-9 w-10 items-center justify-center space-x-0 rounded-full px-2; }
+  .menu-sidebar-text { display: none; }
+}
+
 // ---- Phones (< md) ----
 @media (max-width: 767.98px) {
-  // Theme switcher in the header: icon only
-  .header-theme {
-    .menu-sidebar { @apply flex justify-center space-x-0 px-2; }
-    .menu-sidebar-text { display: none; }
-  }
 
   // Class page: one scrolling column (content, class list, comments) instead of three squeezed columns
   body .main-container.class-page {

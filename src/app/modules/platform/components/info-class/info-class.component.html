@@ -73,23 +73,15 @@
       </p>
     </div>
   </section>
-  <section class="flex flex-col gap-3 sm:flex-row sm:gap-6">
-    <div class="flex-1 space-y-1">
+  <!-- Class progress only: the course progress is already in the class list header -->
+  <section>
+    <div class="space-y-1">
       <div class="flex items-center justify-between">
         <span class="basic-text">Progreso de la clase{{ classPercent >= 100 ? ' · Completada' : '' }}</span>
         <span class="basic-text font-semibold">{{ classPercent }}%</span>
       </div>
       <div class="progress-track">
         <div class="progress-bar" [style.width.%]="classPercent"></div>
-      </div>
-    </div>
-    <div class="flex-1 space-y-1">
-      <div class="flex items-center justify-between">
-        <span class="basic-text">Progreso del curso</span>
-        <span class="basic-text font-semibold">{{ courseAdvance }}%</span>
-      </div>
-      <div class="progress-track">
-        <div class="progress-bar" [style.width.%]="courseAdvance"></div>
       </div>
     </div>
   </section>

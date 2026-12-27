@@ -1,87 +1,83 @@
-<section
-  class="h-[60px] w-full flex flex-row items-center justify-between gap-2 header-default md:gap-4"
->
-  <section class="flex min-w-0 shrink items-center">
-    <a [routerLink]="['/platform/home']" class="flex items-center">
-      <img
-        src="assets/icons/logo.svg"
-        class="mr-2 h-9 w-9 shrink-0 rounded-lg sm:mr-3"
-        alt="Platform Training"
-      />
-      <span
-        class="self-center truncate whitespace-nowrap text-lg font-semibold dark:text-white sm:text-2xl"
-        >Platform Training</span
-      >
-    </a>
-  </section>
-  <section class="hidden flex-1 items-center justify-center md:flex">
-    <nav class="h-full w-auto">
-      <div
-        class="hidden w-full items-center justify-between md:order-1 md:flex md:w-auto"
-        id="navbar-cta"
-      >
-        <ul
-          class="mt-4 flex flex-col rounded-lg border border-gray-100 bg-gray-50 p-4 font-medium dark:border-gray-700 dark:bg-gray-800 md:mt-0 md:flex-row md:space-x-8 md:border-0 md:bg-transparent md:p-0 md:dark:bg-transparent"
-        >
-          <li>
-            <a
-              routerLink="/platform/home"
-              class="block rounded bg-blue-700 py-2 pl-3 pr-4 text-white md:bg-transparent md:p-0 md:text-blue-700 md:dark:text-blue-500"
-              aria-current="page"
-              >Home</a
-            >
-          </li>
-          <li>
-            <a href="https://luis122448.com/" class="nav-option" target="_blank"
-              >Portafolio</a
-            >
-          </li>
-        </ul>
-      </div>
-    </nav>
-  </section>
-  <!-- User area: theme toggle, current user and sign off -->
-  <section class="flex shrink-0 items-center gap-2 sm:gap-3">
-    <div class="header-theme w-10 sm:w-36">
+<!-- Minimal header: brand, discreet navigation, theme icon and the avatar (user card + sign off in its menu) -->
+<section class="header-default flex h-[60px] w-full flex-row items-center justify-between gap-3 md:gap-6">
+  <a [routerLink]="['/platform/home']" class="flex min-w-0 shrink items-center gap-2">
+    <img src="assets/icons/logo.svg" class="h-8 w-8 shrink-0 rounded-lg" alt="Platform Training" />
+    <span class="truncate whitespace-nowrap text-lg font-semibold tracking-tight text-slate-900 dark:text-white">Platform Training</span>
+  </a>
+
+  <nav class="hidden flex-1 items-center justify-center gap-1 md:flex">
+    <a
+      routerLink="/platform/home"
+      routerLinkActive="header-link-active"
+      class="header-link"
+      >Inicio</a
+    >
+    <a href="https://luis122448.com/" target="_blank" rel="noopener" class="header-link">Portafolio</a>
+  </nav>
+
+  <div class="flex shrink-0 items-center gap-1.5">
+    <div class="header-theme w-10" title="Cambiar tema">
       <app-theme-switcher></app-theme-switcher>
     </div>
-    <div class="hidden h-8 w-px bg-slate-300 dark:bg-slate-700 sm:block"></div>
-    <!-- User card (Smart-Shell style) -->
-    <div class="flex items-center gap-3" *ngIf="user">
-      <app-user-avatar [user]="user" [size]="'lg'" [online]="true"></app-user-avatar>
-      <div class="hidden min-w-0 space-y-0.5 lg:block">
-        <p class="m-0 max-w-[160px] truncate text-sm font-semibold text-slate-800 dark:text-gray-100" [title]="displayName">
-          {{ displayName }}
-        </p>
-        <p class="m-0 flex items-center space-x-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-          <span class="font-mono">{{ user.username }}</span>
-          <span
-            *ngIf="isDemoProfile; else roleChip"
-            class="rounded bg-sky-100 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-sky-800 dark:bg-sky-900/60 dark:text-sky-300"
-            >Demo profile</span
-          >
-          <ng-template #roleChip>
-            <span
-              *ngIf="user.role"
-              class="rounded bg-slate-200 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-slate-600 dark:bg-slate-700 dark:text-slate-300"
-              >{{ user.role }}</span
-            >
-          </ng-template>
-        </p>
-        <p class="m-0 flex items-center text-[11px] text-green-600 dark:text-green-400">
-          <span class="me-1 inline-block h-1.5 w-1.5 rounded-full bg-green-500"></span>
-          Online
-        </p>
+
+    <div class="relative" *ngIf="user">
+      <button
+        type="button"
+        class="flex items-center rounded-full ring-offset-2 ring-offset-slate-100 transition hover:ring-2 hover:ring-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:ring-offset-slate-900"
+        [class.ring-2]="menuOpen"
+        [class.ring-sky-500]="menuOpen"
+        [attr.aria-expanded]="menuOpen"
+        aria-haspopup="menu"
+        [title]="displayName"
+        (click)="toggleMenu($event)"
+      >
+        <app-user-avatar [user]="user" [size]="'md'" [online]="true"></app-user-avatar>
+      </button>
+
+      <!-- User menu (Smart-Shell user card) -->
+      <div
+        *ngIf="menuOpen"
+        role="menu"
+        class="absolute right-0 top-[calc(100%+0.6rem)] z-50 w-72 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-800"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="flex items-center gap-3 p-4">
+          <app-user-avatar [user]="user" [size]="'lg'" [online]="true"></app-user-avatar>
+          <div class="min-w-0 space-y-0.5">
+            <p class="m-0 truncate text-sm font-semibold text-slate-800 dark:text-gray-100" [title]="displayName">{{ displayName }}</p>
+            <p class="m-0 flex items-center space-x-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+              <span class="font-mono">{{ user.username }}</span>
+              <span
+                *ngIf="isDemoProfile; else roleChip"
+                class="rounded bg-sky-100 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-sky-800 dark:bg-sky-900/60 dark:text-sky-300"
+                >Demo profile</span
+              >
+              <ng-template #roleChip>
+                <span
+                  *ngIf="user.role"
+                  class="rounded bg-slate-200 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-slate-600 dark:bg-slate-700 dark:text-slate-300"
+                  >{{ user.role }}</span
+                >
+              </ng-template>
+            </p>
+            <p class="m-0 flex items-center text-[11px] text-green-600 dark:text-green-400">
+              <span class="me-1 inline-block h-1.5 w-1.5 rounded-full bg-green-500"></span>
+              Online
+            </p>
+          </div>
+        </div>
+        <div class="border-t border-slate-200 p-1.5 dark:border-slate-700">
+          <a routerLink="/platform/home" class="header-menu-item md:hidden" role="menuitem" (click)="menuOpen = false">
+            <fa-icon [icon]="faHouse" class="w-4"></fa-icon> Inicio
+          </a>
+          <a href="https://luis122448.com/" target="_blank" rel="noopener" class="header-menu-item md:hidden" role="menuitem">
+            <fa-icon [icon]="faBriefcase" class="w-4"></fa-icon> Portafolio
+          </a>
+          <button type="button" class="header-menu-item w-full" role="menuitem" (click)="menuOpen = false; openDialogSesion()">
+            <fa-icon [icon]="faRightFromBracket" class="w-4"></fa-icon> Cerrar sesión
+          </button>
+        </div>
       </div>
     </div>
-    <button
-      type="button"
-      (click)="openDialogSesion()"
-      title="Sign off"
-      class="flex items-center gap-2 rounded-md border border-slate-300 px-2.5 py-1.5 sm:px-3 text-sm font-medium text-slate-700 transition-colors hover:border-sky-700 hover:text-sky-700 dark:border-slate-600 dark:text-gray-300 dark:hover:border-sky-400 dark:hover:text-sky-400"
-    >
-      <fa-icon [icon]="faRightFromBracket"></fa-icon>
-      <span class="hidden xl:inline">Sign off</span>
-    </button>
-  </section>
+  </div>
 </section>
