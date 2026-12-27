@@ -9,6 +9,7 @@ import { PlatformExamComponent } from '@platform-layout/platform-exam/platform-e
 import { PlatformQuestResultComponent } from '@platform-layout/platform-quest-result/platform-quest-result.component';
 import { PlatformVideoComponent } from '@platform-layout/platform-video/platform-video.component';
 import { PlatformHomeComponent } from '@platform-layout/platform-home/platform-home.component';
+import { PlatformCertificateComponent } from '@platform-layout/platform-certificate/platform-certificate.component';
 
 const routes: Routes = [
   {
@@ -57,6 +58,12 @@ const routes: Routes = [
     title: 'Resultado del examen',
     canActivate: [ AuthGuard ],
     component: PlatformExamResultComponent
+  },
+  {
+    path: 'certificate/:idCourse',
+    title: 'Certificado',
+    canActivate: [ AuthGuard ],
+    component: PlatformCertificateComponent
   },
   {
     path: 'quest-result/:idQuest',

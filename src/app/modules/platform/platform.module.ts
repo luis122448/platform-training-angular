@@ -1,3 +1,4 @@
+import { PlatformCertificateComponent } from './layouts/platform-certificate/platform-certificate.component';
 import { CompanyCardComponent } from './components/company-card/company-card.component';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -48,7 +49,8 @@ import { PlatformHomeComponent } from './layouts/platform-home/platform-home.com
     PlatformModuleComponent,
     InfoModuleComponent,
     PlatformHomeComponent,
-    CompanyCardComponent
+    CompanyCardComponent,
+    PlatformCertificateComponent
   ],
   imports: [
     CommonModule,

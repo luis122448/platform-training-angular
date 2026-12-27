@@ -20,6 +20,10 @@ export class PlatformExamResultComponent implements OnInit {
   maxAttempts = computed(() => this.result()?.maxAttempts || this.examModel()?.maxAttempts || 0);
   attemptsUsed = computed(() => Math.max(this.attempts().length, this.result()?.attempt || 0));
   attemptsLeft = computed(() => Math.max(0, this.maxAttempts() - this.attemptsUsed()));
+  // An approved exam is final (the backend refuses new attempts): offer the certificate instead
+  approvedAttempt = computed((): ExamResultModel | undefined => [...this.attempts(), ...(this.result() ? [this.result()!] : [])]
+    .filter(a => a.approved).sort((a, b) => a.attempt - b.attempt)[0]);
+  isApproved = computed(() => !!this.approvedAttempt());
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -59,6 +63,10 @@ export class PlatformExamResultComponent implements OnInit {
     } else {
       this.router.navigate(['/platform/home']);
     }
+  }
+
+  onCertificate() {
+    this.router.navigate(['/platform/certificate', this.idCourse()]);
   }
 
   onRetry() {

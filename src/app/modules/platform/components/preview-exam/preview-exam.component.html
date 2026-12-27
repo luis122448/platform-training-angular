@@ -44,7 +44,11 @@
           <li class="text-inline-sm">
             Necesitas <span>{{ examModel?.minScore }}</span> puntos para aprobar
           </li>
-          <li class="text-inline-sm" *ngIf="attempts">
+          <li class="text-inline-sm" *ngIf="approvedAttempt as ok">
+            <span class="basic-tag-green">Aprobado</span> en el intento <span>{{ ok.attempt }}</span> con
+            <span>{{ ok.score }}</span> / <span>{{ ok.maxScore }}</span>: ya tienes tu certificado.
+          </li>
+          <li class="text-inline-sm" *ngIf="attempts && !approvedAttempt">
             Has realizado <span>{{ attemptsUsed }}</span> de
             <span>{{ examModel?.maxAttempts }}</span> intentos<span *ngIf="attemptsUsed > 0">, tu mejor puntaje es <span>{{ bestScore }}</span></span>.
           </li>
@@ -71,13 +75,24 @@
           Ver Resultados
         </app-button-standard>
         <app-button-standard
-          [typeBtn]="'submit'"
-          [optionBtn]="'go'"
-          [colorBtn]="'sky'"
-          (click)="onStartExam()"
+          *ngIf="approvedAttempt; else startBtn"
+          [typeBtn]="'button'"
+          [optionBtn]="'certificate'"
+          [colorBtn]="'green'"
+          (click)="onCertificate()"
         >
-          Comenzar Examen
+          Ver Certificado
         </app-button-standard>
+        <ng-template #startBtn>
+          <app-button-standard
+            [typeBtn]="'submit'"
+            [optionBtn]="'go'"
+            [colorBtn]="'sky'"
+            (click)="onStartExam()"
+          >
+            Comenzar Examen
+          </app-button-standard>
+        </ng-template>
       </article>
     </section>
   </div>

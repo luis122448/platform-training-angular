@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnChanges } from '@angular/core';
 import { Router } from '@angular/router';
 import { UserCourseModel } from '@platform-model/user-course.model';
 import { UserClassModel } from '@platform-model/user-class.model';
@@ -9,8 +9,35 @@ import { LearningProgressService, ProgressSummary } from '@platform-service/lear
   templateUrl: './info-course.component.html',
   styleUrls: ['./info-course.component.scss']
 })
-export class InfoCourseComponent{
+export class InfoCourseComponent implements OnChanges {
   @Input() userCourseModel: UserCourseModel | undefined = undefined;
+
+  // Approved course exam -> the certificate is available
+  hasCertificate = false;
+  private checkedCourse = 0;
+
+  ngOnChanges(): void {
+    const idCourse = this.userCourseModel?.idCourse || 0;
+    if (!idCourse || idCourse === this.checkedCourse) {
+      return;
+    }
+    this.checkedCourse = idCourse;
+    this.hasCertificate = false;
+    this.learningProgressService.getExam(idCourse).subscribe(exam => {
+      if (!exam) {
+        return;
+      }
+      this.learningProgressService.getAttempts(exam.idExam).subscribe(attempts => {
+        this.hasCertificate = attempts.some(a => a.approved);
+      });
+    });
+  }
+
+  onCertificate() {
+    if (this.userCourseModel?.idCourse) {
+      this.router.navigate(['/platform/certificate', this.userCourseModel.idCourse]);
+    }
+  }
 
   // Finished/total from the class list; the percent is the backend course advance (mean of its lessons)
   get summary(): ProgressSummary {
@@ -28,7 +55,8 @@ export class InfoCourseComponent{
   }
 
   constructor(
-    private router: Router
+    private router: Router,
+    private learningProgressService: LearningProgressService
   ) { }
 
   onStartCourse() {

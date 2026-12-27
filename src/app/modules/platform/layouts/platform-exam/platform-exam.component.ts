@@ -63,16 +63,25 @@ export class PlatformExamComponent implements OnInit, OnDestroy {
     this.examService.getAttempts(this.idExam()).subscribe({
       next: (data) => {
         const attempts = data.status > 0 ? data.list || [] : [];
-        this.start(attempts.length, attempts[0]?.maxAttempts || 0);
+        this.start(attempts.length, attempts[0]?.maxAttempts || 0, attempts.some(a => a.approved));
       },
-      error: () => this.start(0, 0),
+      error: () => this.start(0, 0, false),
     });
   }
 
-  private start(attemptsUsed: number, maxFromAttempts: number) {
+  private start(attemptsUsed: number, maxFromAttempts: number, approved: boolean) {
     this.resolveExam((exam) => {
       if (exam?.idCourse) {
         this.idCourse.set(exam.idCourse);
+      }
+      // An approved exam is final: go to the certificate
+      if (approved) {
+        this.blocked = true;
+        this.dialog.open(DialogErrorAlertComponent, {
+          width: '400px',
+          data: { status: 1, message: 'Ya aprobaste este examen. Revisa tu certificado.' },
+        }).closed.subscribe(() => this.router.navigate(['/platform/certificate', this.idCourse()]));
+        return;
       }
       const maxAttempts = exam?.maxAttempts || maxFromAttempts;
       if (maxAttempts > 0 && attemptsUsed >= maxAttempts) {

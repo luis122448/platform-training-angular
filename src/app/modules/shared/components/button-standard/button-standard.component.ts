@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { faSpinner,faFloppyDisk,faCalculator,faCircleLeft,faBroomBall,faCircleXmark,faNewspaper,
 faMagnifyingGlass,faQuestion,faTrashCan,faPenToSquare, IconDefinition, faPlus, faTrashArrowUp, faRightToBracket, faFileInvoice, faUpload, faDownload,
-faCircleRight} from '@fortawesome/free-solid-svg-icons';
+faCircleRight, faAward} from '@fortawesome/free-solid-svg-icons';
 import { Colors, COLORS } from '../../models/color.model';
 import { ButtonOption } from '../../models/button-option.model';
 
@@ -65,6 +65,8 @@ export class ButtonStandardComponent {
         return faCircleXmark
       case 'reply':
         return faCircleLeft
+      case 'certificate':
+        return faAward
       default:
         return faQuestion; // Puedes establecer un ícono predeterminado aquí si es necesario
     }

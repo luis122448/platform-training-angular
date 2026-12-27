@@ -28,6 +28,16 @@ export class PreviewExamComponent {
     return Math.max(0, ...(this.attempts || []).map(a => a.score || 0));
   }
 
+  get approvedAttempt(): ExamResultModel | undefined {
+    return (this.attempts || []).filter(a => a.approved).sort((a, b) => a.attempt - b.attempt)[0];
+  }
+
+  onCertificate() {
+    if (this.examModel?.idCourse) {
+      this.router.navigate(['/platform/certificate', this.examModel.idCourse]);
+    }
+  }
+
   get noAttemptsLeft(): boolean {
     const max = this.examModel?.maxAttempts || 0;
     return max > 0 && this.attemptsUsed >= max;
@@ -36,6 +46,10 @@ export class PreviewExamComponent {
   onStartExam() {
     const exam = this.examModel;
     if (!exam?.idExam) {
+      return;
+    }
+    if (this.approvedAttempt) {
+      this.onCertificate();
       return;
     }
     if (this.noAttemptsLeft) {

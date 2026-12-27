@@ -1,0 +1,86 @@
+<main class="h-full w-full flex flex-col justify-center overflow-hidden background-default">
+  <header class="h-[60px] w-full">
+    <app-header></app-header>
+  </header>
+  <main class="main-container background-default">
+    <div class="page-scroll">
+      <div class="mx-auto w-full max-w-5xl px-4 py-6">
+        <!-- Toolbar -->
+        <div class="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
+          <button type="button" class="cert-link" (click)="onBack()">
+            <fa-icon [icon]="faArrowLeft"></fa-icon>
+            <span>Volver al curso</span>
+          </button>
+          <button *ngIf="approved()" type="button" class="cert-download" (click)="download()">
+            <fa-icon [icon]="faDownload"></fa-icon>
+            <span>Descargar PDF</span>
+          </button>
+        </div>
+
+        <!-- Not earned yet -->
+        <section *ngIf="!loading() && !approved()" class="card-default no-print flex flex-col items-center gap-4 p-10 text-center">
+          <div class="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 text-3xl text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">
+            <fa-icon [icon]="faAward"></fa-icon>
+          </div>
+          <span class="sub-title-text font-semibold">Aún no tienes este certificado</span>
+          <span class="text-inline-sm max-w-md">
+            Aprueba el examen de <strong>{{ course()?.title || 'este curso' }}</strong> para obtener tu certificado de Grupo TSI.
+          </span>
+          <app-button-standard *ngIf="exam()" [typeBtn]="'button'" [optionBtn]="'go'" [colorBtn]="'sky'" (click)="onExam()">
+            Ir al examen
+          </app-button-standard>
+        </section>
+
+        <!-- Certificate (always on white paper, A4 landscape) -->
+        <article *ngIf="approved()" class="certificate certificate-print">
+          <div class="cert-band">
+            <img src="assets/icons/logo.svg" alt="Platform Training" class="cert-band-logo" />
+            <span class="cert-band-text">Platform Training</span>
+          </div>
+          <div class="cert-body">
+            <header class="cert-head">
+              <div>
+                <p class="cert-kicker">Certificado de aprobación</p>
+                <p class="cert-org">{{ company()?.tradeName || 'Grupo TSI' }} · Academia ERP</p>
+              </div>
+              <img class="cert-logo" [src]="company()?.urlLogo || 'assets/images/company/grupo-tsi-logo.png'" alt="Grupo TSI" />
+            </header>
+
+            <section class="cert-main">
+              <p class="cert-label">Se otorga a</p>
+              <h1 class="cert-name">{{ studentName() }}</h1>
+              <p class="cert-label">por aprobar el curso</p>
+              <h2 class="cert-course">
+                <img *ngIf="course()?.urlIcon" [src]="course()?.urlIcon" alt="" />
+                <span>{{ course()?.title }}</span>
+              </h2>
+              <p class="cert-detail">
+                {{ classCount() }} clases · {{ durationLabel() }} de contenido en video ·
+                Puntaje {{ approved()?.score }} / {{ approved()?.maxScore }}
+              </p>
+            </section>
+
+            <footer class="cert-foot">
+              <div class="cert-sign">
+                <span class="cert-sign-name">{{ teacherName() || 'Equipo de Capacitación' }}</span>
+                <span class="cert-sign-role">Docente del curso</span>
+              </div>
+              <div class="cert-sign">
+                <span class="cert-sign-name">{{ company()?.tradeName || 'Grupo TSI' }}</span>
+                <span class="cert-sign-role">Equipo de Capacitación</span>
+              </div>
+              <div class="cert-meta">
+                <span>Emitido el {{ issuedLabel() }}</span>
+                <span>Código: <strong>{{ code() }}</strong></span>
+                <span>platform-training.bbg.pe</span>
+              </div>
+            </footer>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+  <footer class="h-[56px] w-full no-print">
+    <app-footer></app-footer>
+  </footer>
+</main>

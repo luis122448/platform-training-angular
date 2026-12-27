@@ -48,16 +48,28 @@
           {{ summary.advance > 0 ? 'Continuar Curso' : 'Iniciar Curso' }}
         </app-button-standard>
       </div>
-      <div>
+      <div *ngIf="hasCertificate; else examBtn">
         <app-button-standard
           [typeBtn]="'button'"
-          [optionBtn]="'go'"
-          [colorBtn]="'sky'"
-          (click)="onTakeExam()"
+          [optionBtn]="'certificate'"
+          [colorBtn]="'green'"
+          (click)="onCertificate()"
         >
-          Presentar Examen
+          Ver Certificado
         </app-button-standard>
       </div>
+      <ng-template #examBtn>
+        <div>
+          <app-button-standard
+            [typeBtn]="'button'"
+            [optionBtn]="'go'"
+            [colorBtn]="'sky'"
+            (click)="onTakeExam()"
+          >
+            Presentar Examen
+          </app-button-standard>
+        </div>
+      </ng-template>
     </div>
   </div>
 </section>

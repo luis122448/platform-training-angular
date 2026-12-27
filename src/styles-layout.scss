@@ -251,3 +251,185 @@
     .sidebar-rigth { @apply border-t border-slate-300 dark:border-slate-700; }
   }
 }
+
+// Certificate: "Descargar PDF" prints only the paper, A4 landscape, edge to edge
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .certificate-print,
+  .certificate-print * {
+    visibility: visible;
+  }
+  .certificate-print {
+    position: fixed !important;
+    inset: 0;
+    width: 100vw !important;
+    height: 100vh !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+}
+
+// Certificate page (platform-certificate): paper always white, sized with container units
+// Toolbar
+.cert-link {
+  @apply inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800;
+}
+.cert-download {
+  @apply inline-flex items-center gap-2 rounded-md bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800;
+}
+
+// Paper: always white, A4 landscape proportion
+.certificate {
+  position: relative;
+  display: flex;
+  width: 100%;
+  aspect-ratio: 297 / 210;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 10px 30px -12px rgb(15 23 42 / 0.35);
+  container-type: inline-size;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.cert-band {
+  display: flex;
+  width: 11cqw;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4cqw 0;
+  background: linear-gradient(180deg, #0c4a6e 0%, #0369a1 60%, #0ea5e9 100%);
+}
+.cert-band-logo {
+  width: 5.5cqw;
+  height: 5.5cqw;
+  border-radius: 1cqw;
+  background: #fff;
+}
+.cert-band-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  color: rgb(255 255 255 / 0.9);
+  font-size: 1.6cqw;
+  font-weight: 700;
+  letter-spacing: 0.35cqw;
+  text-transform: uppercase;
+}
+
+.cert-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 4.5cqw 5cqw 3.5cqw;
+  background:
+    radial-gradient(circle at 100% 0%, rgb(14 165 233 / 0.08), transparent 35%),
+    radial-gradient(circle at 0% 100%, rgb(220 38 38 / 0.06), transparent 30%);
+}
+
+.cert-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 3cqw;
+}
+.cert-kicker {
+  color: #0369a1;
+  font-size: 1.5cqw;
+  font-weight: 800;
+  letter-spacing: 0.3cqw;
+  text-transform: uppercase;
+}
+.cert-org {
+  margin-top: 0.4cqw;
+  color: #64748b;
+  font-size: 1.3cqw;
+}
+.cert-logo {
+  height: 6cqw;
+  width: auto;
+  object-fit: contain;
+}
+
+.cert-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+}
+.cert-label {
+  color: #64748b;
+  font-size: 1.5cqw;
+}
+.cert-name {
+  margin: 0.6cqw 0 2.4cqw;
+  color: #0f172a;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 5cqw;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.cert-course {
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+  margin-top: 0.6cqw;
+  color: #0c4a6e;
+  font-size: 3cqw;
+  font-weight: 800;
+  line-height: 1.15;
+  img {
+    width: 4cqw;
+    height: 4cqw;
+    border-radius: 9999px;
+    object-fit: cover;
+  }
+}
+.cert-detail {
+  margin-top: 1.4cqw;
+  color: #475569;
+  font-size: 1.4cqw;
+}
+
+.cert-foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr;
+  align-items: end;
+  gap: 4cqw;
+}
+.cert-sign {
+  display: flex;
+  flex-direction: column;
+  border-top: 0.15cqw solid #cbd5e1;
+  padding-top: 0.8cqw;
+}
+.cert-sign-name {
+  color: #0f172a;
+  font-size: 1.4cqw;
+  font-weight: 700;
+}
+.cert-sign-role {
+  color: #64748b;
+  font-size: 1.15cqw;
+}
+.cert-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2cqw;
+  color: #64748b;
+  font-size: 1.1cqw;
+  text-align: right;
+  strong {
+    color: #0f172a;
+    font-family: ui-monospace, monospace;
+  }
+}

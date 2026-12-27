@@ -54,7 +54,9 @@ export class PlatformVideoComponent implements OnInit {
       this.idClass.set(idClass);
       const loaded = this.listUserClassModel().find((x) => x.idClass === idClass);
       if (loaded) {
-        this.userClassModel.set(loaded);
+        if (!this.skipSectionRow(loaded)) {
+          this.userClassModel.set(loaded);
+        }
       } else {
         this.loadClass(idClass);
       }
@@ -105,7 +107,10 @@ export class PlatformVideoComponent implements OnInit {
         const list = data.list || [];
         this.listUserClassModel.set(list);
         this.countClass.set(list.filter((x) => x.typeClass !== 'TAG').length);
-        this.userClassModel.set(list.find((x) => x.idClass === this.idClass()));
+        const current = list.find((x) => x.idClass === this.idClass());
+        if (!current || !this.skipSectionRow(current)) {
+          this.userClassModel.set(current);
+        }
       },
       error: () => { },
     });
@@ -158,6 +163,27 @@ export class PlatformVideoComponent implements OnInit {
     return Object.fromEntries(Object.entries({ begin, progress, finalized, advance, requiredTime, lastPositionSeconds,
       watchedRanges, watchedSeconds, progressPercent, completed, completedAt, lastWatchedAt })
       .filter(([, v]) => v !== undefined)) as Partial<UserClassModel>;
+  }
+
+  // A section title (TAG) is not a class: a direct link to one opens the first class of that section
+  private skipSectionRow(row: UserClassModel): boolean {
+    if (row.typeClass !== 'TAG') {
+      return false;
+    }
+    const list = this.listUserClassModel();
+    const index = list.findIndex((x) => x.idClass === row.idClass);
+    const target = list.slice(index + 1).find((x) => x.typeClass !== 'TAG')
+      ?? list.slice(0, index).reverse().find((x) => x.typeClass !== 'TAG');
+    if (!target) {
+      return false;
+    }
+    this.idClass.set(target.idClass);
+    this.userClassModel.set(target);
+    this.router.navigate(['/platform/class', target.idClass], {
+      queryParams: this.idCourse() ? { idCourse: this.idCourse() } : {},
+      replaceUrl: true,
+    });
+    return true;
   }
 
   private goToClass(target: UserClassModel) {
