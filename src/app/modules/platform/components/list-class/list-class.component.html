@@ -53,16 +53,16 @@
     </ol>
   </section>
 
-  <section class="menu-sidebar">
-    <article class="menu-sidebar-icon h-10 w-10">
-      <img
-        [src]="userCourseModel?.urlIcon"
-        [alt]="userCourseModel?.title"
-        class="object-fill h-10 w-10 rounded-full"
-      />
+  <a
+    class="menu-sidebar cursor-pointer"
+    [routerLink]="['/platform/course', userCourseModel?.idCourse]"
+    [title]="'Volver a ' + (userCourseModel?.title || 'el curso')"
+  >
+    <article class="menu-sidebar-icon flex h-10 w-10 items-center justify-center rounded-full bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+      <fa-icon [icon]="faArrowLeft"></fa-icon>
     </article>
     <span class="menu-sidebar-text" [class.display-none]="!openSidebar">
-      {{ userCourseModel?.title }}
+      Volver al curso
     </span>
-  </section>
+  </a>
 </main>

@@ -4,10 +4,10 @@
   </header>
   <main class="main-container background-default">
     <div class="page-scroll">
-      <main class="card-default mx-auto my-8 grid w-11/12 max-w-4xl grid-cols-5 gap-x-6 p-6">
-        <section class="col-span-1 flex flex-col space-y-4">
+      <main class="card-default mx-auto my-8 flex w-11/12 max-w-4xl flex-col gap-6 p-6 md:flex-row">
+        <section class="flex shrink-0 flex-col space-y-4 md:w-40">
           <img
-            class="w-24 h-24 object-cover rounded-full"
+            class="hidden md:block w-24 h-24 object-cover rounded-full"
             [src]="'assets/images/resources/exam-paper.svg'"
             alt="Examen"
           />
@@ -38,9 +38,9 @@
             </app-button-question>
           </div>
         </section>
-        <section class="col-span-4 flex flex-col space-y-6 justify-start">
-          <article class="w-full h-20">
-            <span class="title-text">{{ examModel()?.title }}</span>
+        <section class="order-first flex min-w-0 flex-1 flex-col space-y-6 justify-start md:order-none">
+          <article class="w-full space-y-2">
+            <span class="title-text block">{{ examModel()?.title }}</span>
             <div class="w-full h-10 flex flex-row space-x-2 items-center" *ngIf="examModel()">
               <img
                 class="w-8 h-8 rounded-full object-cover"

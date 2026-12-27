@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ExamModel, ExamResultModel } from '@platform-model/exam-model';
 import { ExamService } from '@platform-service/exam.service';
 import { ExamStateService } from '@platform-service/exam-state.service';
+import { LearningProgressService } from '@platform-service/learning-progress.service';
 
 @Component({
   selector: 'app-platform-exam-result',
@@ -30,6 +31,7 @@ export class PlatformExamResultComponent implements OnInit {
     private router: Router,
     private examService: ExamService,
     private examStateService: ExamStateService,
+    private learningProgressService: LearningProgressService,
   ) { }
 
   ngOnInit(): void {
@@ -40,6 +42,15 @@ export class PlatformExamResultComponent implements OnInit {
     const exam = this.examStateService.getExam(this.idExam());
     this.examModel.set(exam);
     this.idCourse.set(exam?.idCourse || +(this.activatedRoute.snapshot.queryParamMap.get('idCourse') || 0));
+    // Opened directly (no cached exam): title and course come from the course exam
+    if (!exam && this.idCourse()) {
+      this.learningProgressService.getExam(this.idCourse()).subscribe(e => {
+        if (e && e.idExam === this.idExam()) {
+          this.examModel.set(e);
+          this.examStateService.setExam(e);
+        }
+      });
+    }
     // Result just submitted (with per-question review), otherwise the latest attempt
     this.result.set(this.examStateService.getResult(this.idExam()));
     this.examService.getAttempts(this.idExam()).subscribe({

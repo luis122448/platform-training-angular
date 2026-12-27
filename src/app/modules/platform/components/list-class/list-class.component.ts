@@ -2,6 +2,7 @@ import { AfterViewChecked, Component, DestroyRef, ElementRef, EventEmitter, Inpu
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UserClassModel } from '@platform-model/user-class.model';
+import { faArrowLeft } from '@fortawesome/free-solid-svg-icons';
 import { UserCourseModel } from '@platform-model/user-course.model';
 import { LearningProgressService, ProgressSummary } from '@platform-service/learning-progress.service';
 
@@ -34,6 +35,8 @@ export class ListClassComponent implements OnInit, OnChanges, AfterViewChecked {
   isStacked = false;
   private destroyRef = inject(DestroyRef);
   private scrolledTo = 0;
+
+  faArrowLeft = faArrowLeft;
 
   constructor(
     private breakpointObserver: BreakpointObserver,
