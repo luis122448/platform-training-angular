@@ -1,7 +1,7 @@
 // Platform Layout
 .main-container {
   width: 100%;
-  height: calc(100% - 150px);
+  height: calc(100% - 116px);
   justify-content: space-around;
   margin: auto;
   background-color: #f0f4f8;
@@ -78,7 +78,7 @@
 }
 
 .sidebar-left {
-  @apply relative z-30 h-full w-[80px] space-y-2 divide-y divide-dotted divide-slate-500 bg-slate-50 px-4
+  @apply relative z-30 h-full w-[80px] space-y-2 divide-y divide-dotted divide-slate-500 bg-slate-50 px-3
   py-4 shadow-xl
   transition-all duration-500 dark:bg-slate-900
   dark:text-slate-400 hover:max-lg:absolute
@@ -88,7 +88,7 @@
 }
 
 .sidebar-rigth {
-  @apply relative z-30 h-full w-[80px] space-y-2 divide-y divide-dotted divide-slate-500 bg-slate-50 px-4
+  @apply relative z-30 h-full w-[80px] space-y-2 divide-y divide-dotted divide-slate-500 bg-slate-50 px-3
   py-4 shadow-xl
   transition-all duration-500 dark:bg-slate-900
   dark:text-slate-400 hover:max-lg:absolute
@@ -181,10 +181,10 @@
 }
 
 // Class page center column: the video is the focus, so it takes the whole column width,
-// capped only so a 16:9 player still fits the visible height (with the class title just below)
+// capped only so a 16:9 player still fits the visible height (the class title starts right below the fold)
 .class-content {
   @apply mx-auto w-full pb-8;
-  max-width: min(1680px, calc((100vh - 150px - 80px) * 16 / 9));
+  max-width: min(1680px, calc((100vh - 116px - 24px) * 16 / 9));
 }
 
 // Class page (md and up): the centre column takes all the room the two sidebars leave
@@ -194,14 +194,14 @@
     min-width: 0;
     width: auto;
     margin: 0;
-    padding: 10px 1rem 0 0.5rem;
+    padding: 8px 0.75rem 0 0.25rem;
   }
 }
 
 @media (min-width: 1280px) {
   body .main-container.class-page .body-container {
     // Less room on the left (the sidebar already has its own padding): more width for the video
-    padding: 10px 1.25rem 0 0.5rem;
+    padding: 8px 0.75rem 0 0.25rem;
   }
 }
 
