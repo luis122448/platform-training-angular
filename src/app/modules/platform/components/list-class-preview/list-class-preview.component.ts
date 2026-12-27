@@ -15,6 +15,10 @@ export class ListClassPreviewComponent {
 
   }
 
+  get classCount(): number {
+    return (this.listUserClassModel || []).filter(c => c.typeClass !== 'TAG').length;
+  }
+
   // Seconds -> "m:ss min" / "h:mm:ss min"; empty when unknown
   formatDuration(seconds: number | null | undefined): string {
     if (!seconds || seconds <= 0) {

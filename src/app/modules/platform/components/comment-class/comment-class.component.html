@@ -11,15 +11,11 @@
     (registerComment)="registerComment($event)"
   ></app-box-comment>
   <section [class.display-none]="!openSidebar">
-    <section class="py-2 grid grid-cols-4">
-      <article class="col-span-1">
-        <span class="basic-text">Ordenar por :</span>
-      </article>
-      <article class="col-span-3 flex flex-row justify-around">
-        <span class="basic-tag-indigo">Mas Votados</span>
-        <span class="basic-tag-indigo">Nuevos</span>
-        <span class="basic-tag-indigo">Sin Responder</span>
-      </article>
+    <section class="py-2 flex flex-wrap items-center gap-2">
+      <span class="basic-text mr-1">Ordenar por :</span>
+      <span class="basic-tag-indigo whitespace-nowrap">Mas Votados</span>
+      <span class="basic-tag-indigo whitespace-nowrap">Nuevos</span>
+      <span class="basic-tag-indigo whitespace-nowrap">Sin Responder</span>
     </section>
   </section>
   <section>

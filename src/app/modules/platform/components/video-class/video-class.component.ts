@@ -76,10 +76,12 @@ export class VideoClassComponent implements OnChanges, AfterViewInit, OnDestroy{
   }
 
   onResize = (): void => {
-    // Automatically expand the video to fit the page up to 1200px x 720px
-    if (this.demoYouTubePlayer) {
-      this.videoWidth = Math.min(this.demoYouTubePlayer.nativeElement.clientWidth, 1200);
-      this.videoHeight = this.videoWidth * 0.6;
+    // 16:9 player filling its column; the column width is capped in CSS (.class-content)
+    // so the player never takes the whole height and the details stay visible below
+    const element = this.demoYouTubePlayer?.nativeElement;
+    if (element) {
+      this.videoWidth = Math.min(element.clientWidth, 1280);
+      this.videoHeight = Math.round(this.videoWidth * 9 / 16);
       this.changeDetectorRef.detectChanges();
     }
   }

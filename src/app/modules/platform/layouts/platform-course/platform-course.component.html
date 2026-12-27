@@ -5,12 +5,14 @@
     <app-header></app-header>
   </header>
   <main class="main-container background-default">
-    <div class="body-container">
-      <app-info-course [userCourseModel]="userCourseModel()"></app-info-course>
-      <app-list-class-preview
-        [userCourseModel]="userCourseModel()"
-        [listUserClassModel]="listUserClassModel()"
-      ></app-list-class-preview>
+    <div class="page-scroll">
+      <div class="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 lg:px-8">
+        <app-info-course [userCourseModel]="userCourseModel()"></app-info-course>
+        <app-list-class-preview
+          [userCourseModel]="userCourseModel()"
+          [listUserClassModel]="listUserClassModel()"
+        ></app-list-class-preview>
+      </div>
     </div>
   </main>
   <footer class="h-[75px] w-full">

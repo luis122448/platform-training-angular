@@ -13,20 +13,22 @@
       ></app-list-class>
     </section>
     <section class="body-container">
-      <app-video-class
-        [userClassModel]="userClassModel()"
-        (progressChange)="onProgressChange($event)"
-      ></app-video-class>
-      <app-info-class
-        [userClassModel]="userClassModel()"
-        [userCourseModel]="userCourseModel()"
-        [countClass]="countClass()"
-        [classNumber]="classNumber()"
-        (changeClass)="changeClass($event)"
-      ></app-info-class>
-      <app-resources-class
-        [userClassModel]="userClassModel()"
-      ></app-resources-class>
+      <div class="class-content">
+        <app-video-class
+          [userClassModel]="userClassModel()"
+          (progressChange)="onProgressChange($event)"
+        ></app-video-class>
+        <app-info-class
+          [userClassModel]="userClassModel()"
+          [userCourseModel]="userCourseModel()"
+          [countClass]="countClass()"
+          [classNumber]="classNumber()"
+          (changeClass)="changeClass($event)"
+        ></app-info-class>
+        <app-resources-class
+          [userClassModel]="userClassModel()"
+        ></app-resources-class>
+      </div>
     </section>
     <section class="rigth-container">
       <app-comment-class

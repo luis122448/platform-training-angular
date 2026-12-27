@@ -17,7 +17,8 @@
 }
 
 .dark .main-container {
-  background-color: #1a202c;
+  // Same tone as the columns (slate-900) so no grey side boxes show around the content
+  background-color: #0f172a;
   color: #cbd5e0;
 }
 
@@ -143,4 +144,44 @@
   }
   transition: all;
   animation-duration: 500ms;
+}
+
+// Full-height scroll area for platform pages; content is centered inside
+.page-scroll {
+  @apply h-full w-full overflow-y-auto overflow-x-hidden;
+}
+
+.page-content {
+  @apply mx-auto w-full max-w-[1600px] px-4 py-6 lg:px-8 xl:px-10;
+}
+
+.card-default {
+  @apply rounded-lg border border-gray-200 bg-white shadow
+  dark:border-gray-700 dark:bg-gray-800;
+}
+
+.progress-track {
+  @apply h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-slate-700;
+}
+
+.progress-bar {
+  @apply h-2 rounded-full bg-blue-500 transition-all duration-500;
+}
+
+// Markdown blocks: Tailwind preflight strips list and paragraph spacing
+.markdown-content {
+  @apply text-sm leading-relaxed text-slate-800 dark:text-gray-400;
+  overflow-wrap: anywhere;
+  p { @apply mb-2; }
+  ul { @apply mb-2 list-disc space-y-1 pl-5; }
+  ol { @apply mb-2 list-decimal space-y-1 pl-5; }
+  strong { @apply font-semibold; }
+  a { @apply text-sky-700 underline dark:text-sky-400; }
+  pre, code { @apply whitespace-pre-wrap break-words; }
+}
+
+// Class page center column: as wide as a 16:9 player that is ~60% of the available height
+.class-content {
+  @apply mx-auto w-full pb-8;
+  max-width: min(1280px, calc((100vh - 150px) * 1.0667));
 }

@@ -47,6 +47,12 @@ export class PreviewExamComponent {
     this.router.navigate(['/platform/exam', exam.idExam], { queryParams: { idCourse: exam.idCourse } });
   }
 
+  onBackToCourse() {
+    if (this.examModel?.idCourse) {
+      this.router.navigate(['/platform/course', this.examModel.idCourse]);
+    }
+  }
+
   onViewResult() {
     if (this.examModel?.idExam) {
       this.router.navigate(['/platform/exam-result', this.examModel.idExam], { queryParams: { idCourse: this.examModel.idCourse } });

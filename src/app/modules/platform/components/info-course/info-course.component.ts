@@ -1,6 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { Router } from '@angular/router';
 import { UserCourseModel } from '@platform-model/user-course.model';
+import { LearningProgressService, ProgressSummary } from '@platform-service/learning-progress.service';
 
 @Component({
   selector: 'app-info-course',
@@ -9,6 +10,15 @@ import { UserCourseModel } from '@platform-model/user-course.model';
 })
 export class InfoCourseComponent{
   @Input() userCourseModel: UserCourseModel | undefined = undefined;
+
+  get summary(): ProgressSummary {
+    return LearningProgressService.summarize(this.userCourseModel?.userClassModelList);
+  }
+
+  get statusLabel(): string {
+    const c = this.userCourseModel;
+    return LearningProgressService.statusLabel(this.summary.advance, !!(c?.begin || c?.progress));
+  }
 
   constructor(
     private router: Router

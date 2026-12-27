@@ -3,112 +3,112 @@
     <app-header></app-header>
   </header>
   <main class="main-container background-default">
-    <main
-      class="grid grid-cols-5 gap-x-6 h-full max-w-[800px] w-5/6 py-4 mx-auto background-default overflow-y-auto"
-    >
-      <section class="col-span-1 flex flex-col space-y-4 background-default">
-        <img
-          class="w-24 h-24 object-cover rounded-full"
-          [src]="'assets/images/resources/exam-paper.png'"
-          [alt]="'exam-image'"
-        />
-        <div class="flex flex-col space-y-2">
-          <span class="text-inline-sm">Tiempo restante</span>
-          <div
-            class="rounded-md border-2 bg-transparent w-28 h-8 flex items-center justify-around border-slate-400 dark:border-slate-400"
-          >
-            <span class="text-center font-semibold">{{ remainingLabel() }}</span>
-          </div>
-        </div>
-        <div class="flex flex-col space-y-2">
-          <span class="text-inline-sm">
-            Respondidas {{ answeredCount() }} / {{ questions().length }}
-          </span>
-          <div class="w-full h-2 mt-2 bg-gray-200 rounded-r-md">
-            <div class="h-2 bg-blue-500 rounded-r-md" [style.width.%]="progressPercent()"></div>
-          </div>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <app-button-question
-            *ngFor="let item of questions(); let i = index"
-            typeBtn="button"
-            [colorBtn]="i === currentIndex() ? 'gray' : isAnswered(item.idQuestion) ? 'sky' : 'light'"
-            (click)="goTo(i)"
-          >
-            {{ i + 1 }}
-          </app-button-question>
-        </div>
-      </section>
-      <section class="col-span-4 flex flex-col space-y-6 justify-start background-default">
-        <article class="w-full h-20">
-          <span class="title-text">{{ examModel()?.title }}</span>
-          <div class="w-full h-10 flex flex-row space-x-2 items-center" *ngIf="examModel()">
-            <img
-              class="w-8 h-8 rounded-full object-cover"
-              [src]="examModel()?.courseUrlIcon"
-              [alt]="examModel()?.courseTitle"
-            />
-            <div class="h-10 flex flex-col justify-around">
-              <span class="sub-title">{{ examModel()?.courseTitle }}</span>
+    <div class="page-scroll">
+      <main class="card-default mx-auto my-8 grid w-11/12 max-w-4xl grid-cols-5 gap-x-6 p-6">
+        <section class="col-span-1 flex flex-col space-y-4">
+          <img
+            class="w-24 h-24 object-cover rounded-full"
+            [src]="'assets/images/resources/exam-paper.png'"
+            [alt]="'exam-image'"
+          />
+          <div class="flex flex-col space-y-2">
+            <span class="text-inline-sm">Tiempo restante</span>
+            <div
+              class="rounded-md border-2 bg-transparent w-28 h-8 flex items-center justify-around border-slate-400 dark:border-slate-400"
+            >
+              <span class="text-center font-semibold">{{ remainingLabel() }}</span>
             </div>
           </div>
-        </article>
-        <ng-container *ngIf="currentQuestion() as question">
-          <article class="w-full h-auto flex flex-col space-y-4">
-            <hr class="sub-title-line" />
-            <span class="sub-title-text font-semibold">
-              Pregunta {{ currentIndex() + 1 }} de {{ questions().length }}
+          <div class="flex flex-col space-y-2">
+            <span class="text-inline-sm">
+              Respondidas {{ answeredCount() }} / {{ questions().length }}
             </span>
-            <span class="text-inline-md">{{ question.question }}</span>
-          </article>
-          <article class="w-full h-auto flex flex-col space-y-3">
-            <label
-              *ngFor="let alternative of question.alternatives"
-              class="rounded-md border-2 bg-transparent px-4 py-2 flex flex-row items-center space-x-2 border-slate-400 dark:border-slate-400 cursor-pointer"
-              [ngClass]="{ 'bg-blue-200 dark:bg-slate-800 outline outline-sky-700': isSelected(question.idQuestion, alternative.idAnswer) }"
+            <div class="progress-track mt-2">
+              <div class="progress-bar" [style.width.%]="progressPercent()"></div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <app-button-question
+              *ngFor="let item of questions(); let i = index"
+              typeBtn="button"
+              [colorBtn]="i === currentIndex() ? 'gray' : isAnswered(item.idQuestion) ? 'sky' : 'light'"
+              (click)="goTo(i)"
             >
-              <input
-                type="radio"
-                class="radio-default"
-                [name]="'question-' + question.idQuestion"
-                [value]="alternative.idAnswer"
-                [checked]="isSelected(question.idQuestion, alternative.idAnswer)"
-                (change)="selectAnswer(question.idQuestion, alternative.idAnswer)"
+              {{ i + 1 }}
+            </app-button-question>
+          </div>
+        </section>
+        <section class="col-span-4 flex flex-col space-y-6 justify-start">
+          <article class="w-full h-20">
+            <span class="title-text">{{ examModel()?.title }}</span>
+            <div class="w-full h-10 flex flex-row space-x-2 items-center" *ngIf="examModel()">
+              <img
+                class="w-8 h-8 rounded-full object-cover"
+                [src]="examModel()?.courseUrlIcon"
+                [alt]="examModel()?.courseTitle"
               />
-              <span class="text-inline-sm">{{ alternative.text }}</span>
-            </label>
+              <div class="h-10 flex flex-col justify-around">
+                <span class="sub-title">{{ examModel()?.courseTitle }}</span>
+              </div>
+            </div>
           </article>
-        </ng-container>
-        <article class="flex flex-row justify-end" *ngIf="questions().length">
-          <app-button-standard
-            [typeBtn]="'button'"
-            [optionBtn]="'back'"
-            [colorBtn]="'light'"
-            (click)="previous()"
-            *ngIf="currentIndex() > 0"
-          >
-            Anterior
-          </app-button-standard>
-          <app-button-standard
-            [typeBtn]="'button'"
-            [optionBtn]="'go'"
-            [colorBtn]="'sky'"
-            (click)="next()"
-            *ngIf="currentIndex() < questions().length - 1"
-          >
-            Siguiente
-          </app-button-standard>
-          <app-button-standard
-            [typeBtn]="'button'"
-            [optionBtn]="'save'"
-            [colorBtn]="'green'"
-            (click)="confirmSubmit()"
-          >
-            Finalizar Examen
-          </app-button-standard>
-        </article>
-      </section>
-    </main>
+          <ng-container *ngIf="currentQuestion() as question">
+            <article class="w-full h-auto flex flex-col space-y-4">
+              <hr class="sub-title-line" />
+              <span class="sub-title-text font-semibold">
+                Pregunta {{ currentIndex() + 1 }} de {{ questions().length }}
+              </span>
+              <span class="text-inline-md">{{ question.question }}</span>
+            </article>
+            <article class="w-full h-auto flex flex-col space-y-3">
+              <label
+                *ngFor="let alternative of question.alternatives"
+                class="rounded-md border-2 bg-transparent px-4 py-2 flex flex-row items-center space-x-2 border-slate-400 dark:border-slate-400 cursor-pointer"
+                [ngClass]="{ 'bg-blue-200 dark:bg-slate-800 outline outline-sky-700': isSelected(question.idQuestion, alternative.idAnswer) }"
+              >
+                <input
+                  type="radio"
+                  class="radio-default"
+                  [name]="'question-' + question.idQuestion"
+                  [value]="alternative.idAnswer"
+                  [checked]="isSelected(question.idQuestion, alternative.idAnswer)"
+                  (change)="selectAnswer(question.idQuestion, alternative.idAnswer)"
+                />
+                <span class="text-inline-sm">{{ alternative.text }}</span>
+              </label>
+            </article>
+          </ng-container>
+          <article class="flex flex-row justify-end" *ngIf="questions().length">
+            <app-button-standard
+              [typeBtn]="'button'"
+              [optionBtn]="'back'"
+              [colorBtn]="'light'"
+              (click)="previous()"
+              *ngIf="currentIndex() > 0"
+            >
+              Anterior
+            </app-button-standard>
+            <app-button-standard
+              [typeBtn]="'button'"
+              [optionBtn]="'go'"
+              [colorBtn]="'sky'"
+              (click)="next()"
+              *ngIf="currentIndex() < questions().length - 1"
+            >
+              Siguiente
+            </app-button-standard>
+            <app-button-standard
+              [typeBtn]="'button'"
+              [optionBtn]="'save'"
+              [colorBtn]="'green'"
+              (click)="confirmSubmit()"
+            >
+              Finalizar Examen
+            </app-button-standard>
+          </article>
+        </section>
+      </main>
+    </div>
   </main>
   <footer class="h-[75px] w-full">
     <app-footer></app-footer>

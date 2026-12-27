@@ -1,111 +1,111 @@
-<main
-  class="list-comment-container"
-  [ngClass]="!isOpenDetail ? 'max-h-96' : 'h-auto'"
-  [class.display-none]="!isOpenSidebar"
->
-  <section class="left-comment-container">
-    <img
-      [src]="commentClass?.urlPhoto"
-      [alt]="commentClass?.username"
-      class="w-10 h-10 object-cover rounded-full"
-    />
-    <div class="w-10 max-h-14 rounded-md flex flex-col justify-center bg-slate-200 dark:bg-transparent">
-      <app-font-icon
-        [colorIcon]="'sky'"
-        [sizeIcon]="'lg'"
-        [optionIcon]="commentClass?.userVote === 1 ? 'heart-solid' : 'heart'"
-        [isBox]="false"
-        class="mx-auto"
-        (click)="likeComment(commentClass?.idComment)"
-      ></app-font-icon>
-      <span class="box text-inline text-center font-semibold text-sky-700">{{
-        commentClass?.likeComment
-      }}</span>
-    </div>
-  </section>
-  <section class="w-[380px] h-full flex flex-col justify-start">
-    <article class="w-full h-10">
-      <strong class="text-inline line-clamp-1">{{
-        commentClass?.username
-      }}</strong>
-      <span class="text-inline">{{ commentClass?.specialDate }}</span>
-    </article>
-    <article class="w-full max-h-72">
-      <div>
-        <markdown [data]="commentClass?.markdownContent"></markdown>
-      </div>
-    </article>
-    <article class="flex justify-start">
-      <app-button-standard
-        [typeBtn]="'submit'"
-        [optionBtn]="'reply'"
-        [colorBtn]="'transparent'"
-        (click)="openReply()"
-      >
-        Responder
-      </app-button-standard>
-    </article>
-    <article *ngIf="isOpenReply">
-      <app-box-comment
-        [idCommentRef]="commentClass?.idComment || 0"
-        [idClass]="idClass"
-        [isOpenSidebar]="isOpenSidebar"
-        (registerComment)="registerComment($event)"
-      ></app-box-comment>
-    </article>
-    <article *ngIf="(commentClass?.commentModelList?.length || 0) > 0" class="flex flex-col space-y-4">
-      <section
-        class="sub-list-comment-container"
-        *ngFor="let item of commentClass?.commentModelList"
-      >
-        <section class="left-comment-container">
-          <img
-            [src]="item?.urlPhoto"
-            [alt]="item?.username"
-            class="w-10 h-10 object-cover rounded-full"
-          />
-          <div
-            class="w-10 h-14 rounded-md flex flex-col justify-center bg-slate-200 dark:bg-transparent"
-          >
-            <app-font-icon
-              [colorIcon]="'sky'"
-              [sizeIcon]="'lg'"
-              [optionIcon]="item.userVote === 1 ? 'heart-solid' : 'heart'"
-              [isBox]="false"
-              class="mx-auto"
-              (click)="likeComment(item.idComment)"
-            ></app-font-icon>
-            <span
-              class="box text-inline text-center font-semibold text-sky-700"
-              >{{ item.likeComment }}</span
-            >
-          </div>
-        </section>
-        <section class="w-[300px] h-full flex flex-col justify-start mt-0">
-          <article class="w-full h-10">
-            <strong class="text-inline line-clamp-1">{{
-              item?.username
-            }}</strong>
-            <span class="text-inline">{{ commentClass?.specialDate }}</span>
-          </article>
-          <article class="w-full max-h-64">
-            <markdown [data]="item?.markdownContent"></markdown>
-          </article>
-        </section>
+<main class="relative mt-4 w-full" [class.display-none]="!isOpenSidebar">
+  <div class="overflow-hidden" [ngClass]="{ 'max-h-96': !isOpenDetail }">
+    <div #content class="flex w-full items-start gap-2">
+      <section class="left-comment-container shrink-0">
+        <img
+          [src]="commentClass?.urlPhoto"
+          [alt]="commentClass?.username"
+          class="w-10 h-10 object-cover rounded-full"
+        />
+        <div class="w-10 py-1 rounded-md flex flex-col justify-center bg-slate-200 dark:bg-transparent">
+          <app-font-icon
+            [colorIcon]="'sky'"
+            [sizeIcon]="'lg'"
+            [optionIcon]="commentClass?.userVote === 1 ? 'heart-solid' : 'heart'"
+            [isBox]="false"
+            class="mx-auto cursor-pointer"
+            (click)="likeComment(commentClass?.idComment)"
+          ></app-font-icon>
+          <span class="box text-inline text-center font-semibold text-sky-700">{{
+            commentClass?.likeComment
+          }}</span>
+        </div>
       </section>
-    </article>
-    <article
-      class="absolute top-[300px] z-10 w-full h-full flex flex-row justify-start pb-0 pt-12 rounded-md gradient-comment"
-      [ngClass]="isOpenDetail ? 'hidden' : 'max-h-96'"
+      <section class="flex min-w-0 flex-1 flex-col justify-start">
+        <article class="w-full">
+          <strong class="text-inline line-clamp-1">{{ commentClass?.username }}</strong>
+          <span class="text-inline">{{ commentClass?.specialDate }}</span>
+        </article>
+        <article class="w-full pt-1">
+          <markdown class="markdown-content block" [data]="commentClass?.markdownContent"></markdown>
+        </article>
+        <article class="flex justify-start">
+          <app-button-standard
+            [typeBtn]="'submit'"
+            [optionBtn]="'reply'"
+            [colorBtn]="'transparent'"
+            (click)="openReply()"
+          >
+            Responder
+          </app-button-standard>
+        </article>
+        <article *ngIf="isOpenReply">
+          <app-box-comment
+            [idCommentRef]="commentClass?.idComment || 0"
+            [idClass]="idClass"
+            [isOpenSidebar]="isOpenSidebar"
+            (registerComment)="registerComment($event)"
+          ></app-box-comment>
+        </article>
+        <article *ngIf="(commentClass?.commentModelList?.length || 0) > 0" class="flex flex-col space-y-4 pt-2">
+          <section
+            class="flex w-full items-start gap-2"
+            *ngFor="let item of commentClass?.commentModelList"
+          >
+            <section class="left-comment-container shrink-0">
+              <img
+                [src]="item?.urlPhoto"
+                [alt]="item?.username"
+                class="w-10 h-10 object-cover rounded-full"
+              />
+              <div class="w-10 py-1 rounded-md flex flex-col justify-center bg-slate-200 dark:bg-transparent">
+                <app-font-icon
+                  [colorIcon]="'sky'"
+                  [sizeIcon]="'lg'"
+                  [optionIcon]="item.userVote === 1 ? 'heart-solid' : 'heart'"
+                  [isBox]="false"
+                  class="mx-auto cursor-pointer"
+                  (click)="likeComment(item.idComment)"
+                ></app-font-icon>
+                <span class="box text-inline text-center font-semibold text-sky-700">{{ item.likeComment }}</span>
+              </div>
+            </section>
+            <section class="flex min-w-0 flex-1 flex-col justify-start">
+              <article class="w-full">
+                <strong class="text-inline line-clamp-1">{{ item?.username }}</strong>
+                <span class="text-inline">{{ item?.specialDate || commentClass?.specialDate }}</span>
+              </article>
+              <article class="w-full pt-1">
+                <markdown class="markdown-content block" [data]="item?.markdownContent"></markdown>
+              </article>
+            </section>
+          </section>
+        </article>
+      </section>
+    </div>
+  </div>
+  <!-- Fade + "Ver mas" only when the thread is taller than the collapsed height -->
+  <article
+    *ngIf="isOverflowing && !isOpenDetail"
+    class="gradient-comment absolute inset-x-0 bottom-0 z-10 flex h-24 flex-row items-end justify-start"
+  >
+    <app-button-standard
+      [typeBtn]="'button'"
+      [optionBtn]="'reply'"
+      [colorBtn]="'transparent'"
+      (click)="isOpenDetail = true"
     >
-      <app-button-standard
-        [typeBtn]="'submit'"
-        [optionBtn]="'reply'"
-        [colorBtn]="'transparent'"
-        (click)="isOpenDetail = true"
-      >
-        Ver mas
-      </app-button-standard>
-    </article>
-  </section>
+      Ver mas
+    </app-button-standard>
+  </article>
+  <article *ngIf="isOverflowing && isOpenDetail" class="flex flex-row justify-start">
+    <app-button-standard
+      [typeBtn]="'button'"
+      [optionBtn]="'reply'"
+      [colorBtn]="'transparent'"
+      (click)="isOpenDetail = false"
+    >
+      Ver menos
+    </app-button-standard>
+  </article>
 </main>
