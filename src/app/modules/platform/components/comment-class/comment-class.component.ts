@@ -42,18 +42,21 @@ export class CommentClassComponent implements OnInit, OnChanges{
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if(changes['userClassModel']){
-      this.idClass.set(this.userClassModel?.idClass || 0);
+    // Reload only when the class actually changes (progress saves replace the object)
+    const idClass = this.userClassModel?.idClass || 0;
+    if (changes['userClassModel'] && idClass !== this.idClass()) {
+      this.idClass.set(idClass);
       this.searchComment();
     }
   }
 
-  ngOnInit(): void {
-    this.idClass.set(this.userClassModel?.idClass || 0);
-    this.searchComment();
-  }
+  ngOnInit(): void { }
 
   searchComment(){
+    if (!this.idClass()) {
+      this.listCommentClassModel.set([]);
+      return;
+    }
     this.classCommentService.getFindByClass(this.idClass()).subscribe({
       next: data =>{
         if(data.status<=0){
@@ -62,14 +65,9 @@ export class CommentClassComponent implements OnInit, OnChanges{
             data: data
           })
         }
-        this.listCommentClassModel.set(data.list);
+        this.listCommentClassModel.set(data.list || []);
       },
-      error: err => {
-        this.dialog.open(DialogErrorAlertComponent, {
-          width: '400px',
-          data: err.error
-        })
-      }
+      error: () => { },
     })
 
   }
@@ -85,7 +83,6 @@ export class CommentClassComponent implements OnInit, OnChanges{
   registerComment($event: CommentModel | undefined) {
     if ($event && $event.idCommentRef === 0) {
       this.listCommentClassModel.set([...this.listCommentClassModel(), $event]);
-      console.log(this.listCommentClassModel())
     } else {
       this.listCommentClassModel.set(this.listCommentClassModel().map((comment) => {
         if (comment.idComment === $event?.idCommentRef) {

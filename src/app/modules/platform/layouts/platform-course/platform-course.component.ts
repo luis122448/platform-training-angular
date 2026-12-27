@@ -1,10 +1,8 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { Component, OnInit, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { UserClassModel } from '@platform-model/user-class.model';
 import { UserCourseModel } from '@platform-model/user-course.model';
-import { UserModuleModel } from '@platform-model/user-module.model';
-import { GlobalStatusService } from '@platform-service/global-status.service';
 import { UserCourseService } from '@platform-service/user-course.service';
 import { DialogErrorAlertComponent } from '@shared-component/dialog-error-alert/dialog-error-alert.component';
 
@@ -15,40 +13,40 @@ import { DialogErrorAlertComponent } from '@shared-component/dialog-error-alert/
 })
 export class PlatformCourseComponent implements OnInit{
 
-  userModuleModel = signal<UserModuleModel | undefined>(undefined);
   userCourseModel = signal<UserCourseModel | undefined>(undefined);
   listUserClassModel = signal<UserClassModel[]>([]);
-  idModule = signal<number>(0);
   idCourse = signal<number>(0);
+
   constructor(
     private userCourseService: UserCourseService,
     private activatedRoute: ActivatedRoute,
-    private router: Router,
     private dialog: Dialog,
   ) { }
 
   ngOnInit(): void {
     this.activatedRoute.params.subscribe((params) => {
-      this.idModule.set(params['idModule'] || 1);
-      this.idCourse.set(params['idCourse'] || 1);
+      this.idCourse.set(+params['idCourse'] || 0);
+      this.loadCourse();
     });
+  }
+
+  private loadCourse() {
+    if (!this.idCourse()) {
+      return;
+    }
     this.userCourseService.getFindByCourse(this.idCourse()).subscribe({
       next: (data) => {
-        if (data.status <= 0) {
+        if (data.status <= 0 || !data.object) {
           this.dialog.open(DialogErrorAlertComponent, {
             width: '400px',
-            data: data,
+            data: data.status <= 0 ? data : { status: 0, message: 'No se encontro el curso' },
           });
+          return;
         }
         this.userCourseModel.set(data.object);
-        this.listUserClassModel.set(data.object.userClassModelList);
+        this.listUserClassModel.set(data.object.userClassModelList || []);
       },
-      error: (err) => {
-        this.dialog.open(DialogErrorAlertComponent, {
-          width: '400px',
-          data: err.error,
-        });
-      }
+      error: () => { },
     });
   }
 

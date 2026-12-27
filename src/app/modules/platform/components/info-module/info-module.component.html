@@ -55,11 +55,11 @@
         <div class="h-auto w-full my-auto flex flex-row px-4">
           <p class="basic-text block">
             {{
-              item.begin
-                ? "Iniciado"
-                : item.progress
+              item.finalized || item.advance >= 100
+                ? "Finalizado"
+                : item.begin || item.progress || item.advance > 0
                 ? "En progreso"
-                : "Finalizado"
+                : "No iniciado"
             }}
           </p>
         </div>

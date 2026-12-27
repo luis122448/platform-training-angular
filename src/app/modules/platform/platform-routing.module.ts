@@ -47,6 +47,11 @@ const routes: Routes = [
     component: PlatformExamComponent
   },
   {
+    path: 'exam-result/:idExam',
+    canActivate: [ AuthGuard ],
+    component: PlatformExamResultComponent
+  },
+  {
     path: 'quest-result/:idQuest',
     canActivate: [ AuthGuard ],
     component: PlatformQuestResultComponent

@@ -1,71 +1,78 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef, signal, Input, ChangeDetectorRef } from '@angular/core';
-import { GlobalStatusService } from '../../services/global-status.service';
-import { UserClassModel, ViewInfoClassModel } from '../../models/user-class.model';
+import { Component, OnDestroy, ViewChild, ElementRef, Input, Output, EventEmitter, ChangeDetectorRef, OnChanges, SimpleChanges, AfterViewInit, HostListener } from '@angular/core';
+import { YouTubePlayer } from '@angular/youtube-player';
+import { UserClassModel, UserClassProgressModel } from '../../models/user-class.model';
 import { UserClassService } from '@platform-service/user-class.service';
-import { Dialog } from '@angular/cdk/dialog';
-import { DialogErrorAlertComponent } from '@shared-component/dialog-error-alert/dialog-error-alert.component';
+
+// YouTube player states
+const YT_ENDED = 0;
+const YT_PLAYING = 1;
+const YT_PAUSED = 2;
+const SAVE_INTERVAL_MS = 15000;
 
 @Component({
   selector: 'app-video-class',
   templateUrl: './video-class.component.html',
   styleUrls: ['./video-class.component.scss']
 })
-export class VideoClassComponent implements OnInit, OnDestroy{
+export class VideoClassComponent implements OnChanges, AfterViewInit, OnDestroy{
 
   @Input() userClassModel: UserClassModel | undefined = undefined;
-  progress: boolean = false;
-  finalized: boolean = false;
+  @Output() progressChange = new EventEmitter<UserClassModel>();
 
   @ViewChild('videoContainer') demoYouTubePlayer: ElementRef<HTMLDivElement> | undefined;
+  @ViewChild(YouTubePlayer) player: YouTubePlayer | undefined;
   videoWidth: number | undefined;
   videoHeight: number | undefined;
+  startSeconds = 0;
+
+  private saveTimer: ReturnType<typeof setInterval> | undefined;
+  private dirty = false;
 
   constructor(
-    private globalStatusService: GlobalStatusService,
     private userClassService: UserClassService,
     private changeDetectorRef: ChangeDetectorRef,
-    private dialog: Dialog,
   ) { }
 
-  ngOnDestroy(): void {
-    window.removeEventListener('resize', this.onResize);
-    if(!this.userClassModel){
+  ngOnChanges(changes: SimpleChanges): void {
+    const change = changes['userClassModel'];
+    if (!change) {
       return;
     }
-    this.globalStatusService.setLoading(true);
-    const userClassModel = {
-      ...this.userClassModel,
-      isShow: this.progress,
-      isComplete: this.finalized,
-      currentTimeVideo: '0',
+    const previous: UserClassModel | undefined = change.previousValue;
+    const current = this.userClassModel;
+    if (previous?.idClass === current?.idClass) {
+      return;
     }
-    this.userClassService.putUpdate(this.userClassModel.idClass, userClassModel).subscribe({
-      next: (data) => {
-        if (data.status <= 0) {
-          this.dialog.open(DialogErrorAlertComponent, {
-            width: '400px',
-            data: data,
-          });
-        }
-        this.globalStatusService.setLoading(false);
-      },
-      error: (err) => {
-        this.dialog.open(DialogErrorAlertComponent, {
-          width: '400px',
-          data: err.error,
-        });
-        this.globalStatusService.setLoading(false);
-      },
-    })
+    if (previous) {
+      this.captureTime(previous);
+      this.save(previous);
+    }
+    this.stopTimer();
+    // Resume where the user left off unless the class is already completed.
+    // Only set on class change: the player re-cues whenever startSeconds changes.
+    this.startSeconds = current && !current.finalized ? Math.floor(Number(current.requiredTime) || 0) : 0;
   }
-
-  ngOnInit(): void {
-  }
-
 
   ngAfterViewInit(): void {
     this.onResize();
     window.addEventListener('resize', this.onResize);
+  }
+
+  ngOnDestroy(): void {
+    window.removeEventListener('resize', this.onResize);
+    this.stopTimer();
+    if (this.userClassModel) {
+      this.captureTime(this.userClassModel);
+      this.save(this.userClassModel);
+    }
+  }
+
+  @HostListener('window:beforeunload')
+  onBeforeUnload() {
+    if (this.userClassModel) {
+      this.captureTime(this.userClassModel);
+      this.save(this.userClassModel);
+    }
   }
 
   onResize = (): void => {
@@ -77,38 +84,99 @@ export class VideoClassComponent implements OnInit, OnDestroy{
     }
   }
 
-  onVideoPlay(){
-    if (!this.userClassModel){
-      return;
-    }
-    this.progress = true;
-    console.log('onVideoPlay');
-  }
-  onVideoPause(){
-    console.log('onVideoPause');
-  }
-  onVideoEnded(){
-    if (!this.userClassModel){
-      return;
-    }
-    console.log('onVideoEnded');
-  }
-
   onStateChange(event: any){
-    // console.log('onStateChange', event);
-    if(event.data === 0) {
-      // this.onVideoEnded();
-    } else if(event.data === -1) {
-      // this.onVideoPlay();
+    const model = this.userClassModel;
+    if (!model) {
+      return;
     }
-    else if(event.data === 2) {
-      // this.onVideoPause();
+    switch (event?.data) {
+      case YT_PLAYING:
+        if (!model.begin || !model.progress) {
+          model.begin = true;
+          model.progress = true;
+          this.dirty = true;
+          this.save(model);
+        }
+        this.startTimer();
+        break;
+      case YT_PAUSED:
+        this.stopTimer();
+        this.captureTime(model);
+        this.save(model);
+        break;
+      case YT_ENDED:
+        this.stopTimer();
+        model.begin = true;
+        model.progress = true;
+        model.finalized = true;
+        model.advance = 100;
+        model.requiredTime = 0;
+        this.dirty = true;
+        this.save(model);
+        break;
     }
-
   }
 
-  onReady(event: any){
-    console.log('onReady', event);
+  onReady(event: any){ }
+
+  private startTimer() {
+    if (this.saveTimer) {
+      return;
+    }
+    this.saveTimer = setInterval(() => {
+      if (this.userClassModel) {
+        this.captureTime(this.userClassModel);
+        this.save(this.userClassModel);
+      }
+    }, SAVE_INTERVAL_MS);
+  }
+
+  private stopTimer() {
+    if (this.saveTimer) {
+      clearInterval(this.saveTimer);
+      this.saveTimer = undefined;
+    }
+  }
+
+  // Reads the player position into the model (only for the class currently loaded)
+  private captureTime(model: UserClassModel) {
+    if (!this.player || model.finalized || model.idVideo !== this.player.videoId) {
+      return;
+    }
+    const current = this.player.getCurrentTime() || 0;
+    const duration = this.player.getDuration() || 0;
+    if (current <= 0) {
+      return;
+    }
+    const advance = duration > 0 ? Math.min(100, Math.round((current / duration) * 100)) : 0;
+    if (Math.abs((Number(model.requiredTime) || 0) - current) >= 1) {
+      model.requiredTime = Math.floor(current);
+      this.dirty = true;
+    }
+    if (advance > (Number(model.advance) || 0)) {
+      model.advance = advance;
+      this.dirty = true;
+    }
+  }
+
+  private save(model: UserClassModel) {
+    if (!this.dirty) {
+      return;
+    }
+    this.dirty = false;
+    const body: UserClassProgressModel = {
+      idClass: model.idClass,
+      locked: !!model.locked,
+      begin: !!model.begin,
+      progress: !!model.progress,
+      finalized: !!model.finalized,
+      advance: Number(model.advance) || 0,
+      requiredTime: Number(model.requiredTime) || 0,
+    };
+    this.progressChange.emit(model);
+    this.userClassService.putUpdate(model.idClass, body).subscribe({
+      error: () => this.dirty = true,
+    });
   }
 
 }

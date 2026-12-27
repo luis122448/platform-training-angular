@@ -11,6 +11,7 @@ export class InfoClassComponent {
   @Input() userClassModel: UserClassModel | undefined = undefined;
   @Input() userCourseModel: UserCourseModel | undefined = undefined;
   @Input() countClass: number = 0;
+  @Input() classNumber: number = 0;
   @Output() changeClass = new EventEmitter<number>();
 
   constructor() {}

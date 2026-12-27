@@ -8,7 +8,7 @@ import { Component, Input, OnInit } from '@angular/core';
 export class LazyLoadImageComponent implements OnInit{
   @Input() imageSrc: string | undefined;
   @Input() imageAlt: string | undefined;
-  imagePlaceholder = 'https://via.placeholder.com/150';
+  imagePlaceholder = 'assets/images/resources/placeholder.svg';
 
   constructor() {
     this.imageSrc = this.imagePlaceholder;

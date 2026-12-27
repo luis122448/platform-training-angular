@@ -2,7 +2,7 @@
   class="h-[75px] w-full flex flex-row justify-between items-center header-default"
 >
   <section class="flex items-center">
-    <a [routerLink]="['/platform']" class="flex items-center">
+    <a [routerLink]="['/platform/home']" class="flex items-center">
       <img
         src="../../../../../../assets/icons/logo.png"
         class="mr-3 h-8 w-8 rounded-full"
@@ -25,7 +25,7 @@
         >
           <li>
             <a
-              href="#"
+              routerLink="/platform/home"
               class="block rounded bg-blue-700 py-2 pl-3 pr-4 text-white md:bg-transparent md:p-0 md:text-blue-700 md:dark:text-blue-500"
               aria-current="page"
               >Home</a

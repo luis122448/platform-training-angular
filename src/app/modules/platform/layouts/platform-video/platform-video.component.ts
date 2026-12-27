@@ -1,11 +1,5 @@
 import { Dialog } from '@angular/cdk/dialog';
-import {
-  Component,
-  OnChanges,
-  OnInit,
-  SimpleChanges,
-  signal,
-} from '@angular/core';
+import { Component, OnInit, computed, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UserClassModel } from '@platform-model/user-class.model';
 import { UserCourseModel } from '@platform-model/user-course.model';
@@ -18,14 +12,18 @@ import { DialogErrorAlertComponent } from '@shared-component/dialog-error-alert/
   templateUrl: './platform-video.component.html',
   styleUrls: ['./platform-video.component.scss'],
 })
-export class PlatformVideoComponent implements OnInit, OnChanges {
+export class PlatformVideoComponent implements OnInit {
   listUserClassModel = signal<UserClassModel[]>([]);
-  objectUserCourseModel = signal<UserCourseModel | undefined>(undefined);
   idCourse = signal<number>(0);
   idClass = signal<number>(0);
   userCourseModel = signal<UserCourseModel | undefined>(undefined);
   userClassModel = signal<UserClassModel | undefined>(undefined);
   countClass = signal<number>(0);
+  // 1-based position among real classes (TAG rows are section headers)
+  classNumber = computed(() => {
+    const index = this.listUserClassModel().filter((x) => x.typeClass !== 'TAG').findIndex((x) => x.idClass === this.idClass());
+    return index >= 0 ? index + 1 : 0;
+  });
   openSidebar = false;
 
   constructor(
@@ -36,74 +34,110 @@ export class PlatformVideoComponent implements OnInit, OnChanges {
     private router: Router
   ) {}
 
-  ngOnChanges(changes: SimpleChanges): void {}
-
   ngOnInit(): void {
-    this.activatedRoute.params.subscribe((params) => {
-      this.idCourse.set(+params['idCourse'] || 1);
-      this.idClass.set(+params['idClass'] || 1);
-    });
-    this.userCourseService.getFindByCourse(this.idCourse()).subscribe({
-      next: (data) => {
-        if (data.status <= 0) {
-          this.dialog.open(DialogErrorAlertComponent, {
-            width: '400px',
-            data: data,
-          });
-        }
-        this.objectUserCourseModel.set(data.object);
-        this.userCourseModel.set(this.objectUserCourseModel());
-      }
-    });
-    this.userClassService.getFindByCourse(this.idCourse()).subscribe({
-      next: (data) => {
-        if (data.status <= 0) {
-          this.dialog.open(DialogErrorAlertComponent, {
-            width: '400px',
-            data: data,
-          });
-        }
-        this.listUserClassModel.set(data.list);
-        this.userClassModel.set(
-          this.listUserClassModel().find((x) => x.idClass === this.idClass())
-        );
-        this.countClass.set(this.listUserClassModel().length);
+    this.activatedRoute.paramMap.subscribe((params) => {
+      const idClass = +(params.get('idClass') || 0);
+      this.idClass.set(idClass);
+      const loaded = this.listUserClassModel().find((x) => x.idClass === idClass);
+      if (loaded) {
+        this.userClassModel.set(loaded);
+      } else {
+        this.loadClass(idClass);
       }
     });
   }
 
-  changeClass($event: number) {
-    console.log($event);
-    let index = this.listUserClassModel().findIndex(
-      (x) => x.idClass === this.idClass()
-    );
-    index += $event;
-    if (this.listUserClassModel()[index].typeClass === 'TAG') {
-      index++;
+  // The class route carries no course id: resolve it from the class itself
+  private loadClass(idClass: number) {
+    if (!idClass) {
+      return;
     }
-    if (index >= 0 && index < this.listUserClassModel().length) {
-      console.log(this.listUserClassModel()[index]);
-      this.router.navigate(['/platform/class',this.listUserClassModel()[index].idClass], {
-        relativeTo: this.activatedRoute,
-        // queryParams: { idClass: this.listUserClassModel()[index].idClass },
-        // queryParamsHandling: 'merge',
-      });
-      this.idClass.set(this.listUserClassModel()[index].idClass);
-      this.userClassModel.set(this.listUserClassModel()[index]);
+    this.userClassService.getFindByClass(idClass).subscribe({
+      next: (data) => {
+        if (data.status <= 0 || !data.object) {
+          this.showError(data.status <= 0 ? data : { status: 0, message: 'No se encontro la clase' });
+          return;
+        }
+        const idCourse = Number(data.object.idCourse) || +(this.activatedRoute.snapshot.queryParamMap.get('idCourse') || 0);
+        if (!idCourse) {
+          this.userClassModel.set(data.object);
+          this.showError({ status: -1, message: 'No se pudo determinar el curso de la clase' });
+          return;
+        }
+        this.loadCourse(idCourse);
+      },
+      error: () => { },
+    });
+  }
+
+  private loadCourse(idCourse: number) {
+    this.idCourse.set(idCourse);
+    this.userCourseService.getFindByCourse(idCourse).subscribe({
+      next: (data) => {
+        if (data.status <= 0) {
+          this.showError(data);
+          return;
+        }
+        this.userCourseModel.set(data.object);
+      },
+      error: () => { },
+    });
+    this.userClassService.getFindByCourse(idCourse).subscribe({
+      next: (data) => {
+        if (data.status <= 0) {
+          this.showError(data);
+          return;
+        }
+        const list = data.list || [];
+        this.listUserClassModel.set(list);
+        this.countClass.set(list.filter((x) => x.typeClass !== 'TAG').length);
+        this.userClassModel.set(list.find((x) => x.idClass === this.idClass()));
+      },
+      error: () => { },
+    });
+  }
+
+  // $event: -1 previous, +1 next (skipping TAG dividers)
+  changeClass($event: number) {
+    const list = this.listUserClassModel();
+    let index = list.findIndex((x) => x.idClass === this.idClass());
+    if (index < 0) {
+      return;
+    }
+    do {
+      index += $event;
+    } while (index >= 0 && index < list.length && list[index].typeClass === 'TAG');
+    if (index >= 0 && index < list.length) {
+      this.goToClass(list[index]);
     }
   }
 
   changeSpecificClass($event: number) {
-    let index = this.listUserClassModel().findIndex(
-      (x) => x.idClass === $event
+    const target = this.listUserClassModel().find((x) => x.idClass === $event);
+    if (target) {
+      this.goToClass(target);
+    }
+  }
+
+  // Keep the class list in sync when the player saves progress
+  onProgressChange(model: UserClassModel) {
+    this.listUserClassModel.set(
+      this.listUserClassModel().map((x) => (x.idClass === model.idClass ? { ...model } : x))
     );
-    console.log(this.listUserClassModel()[index]);
-    this.router.navigate(['/platform/class',this.listUserClassModel()[index].idClass], {
-      relativeTo: this.activatedRoute,
-      // queryParams: { idClass: this.listUserClassModel()[index].idClass },
-      // queryParamsHandling: 'merge',
+  }
+
+  private goToClass(target: UserClassModel) {
+    this.idClass.set(target.idClass);
+    this.userClassModel.set(target);
+    this.router.navigate(['/platform/class', target.idClass], {
+      queryParams: this.idCourse() ? { idCourse: this.idCourse() } : {},
     });
-    this.idClass.set(this.listUserClassModel()[index].idClass);
-    this.userClassModel.set(this.listUserClassModel()[index]);
+  }
+
+  private showError(data: any) {
+    this.dialog.open(DialogErrorAlertComponent, {
+      width: '400px',
+      data,
+    });
   }
 }

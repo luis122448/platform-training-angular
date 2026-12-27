@@ -1,17 +1,20 @@
 services:
   platform-training-angular:
     container_name: platform-training-angular
-    env_file:
-      - ./.env
     build:
       context: .
       dockerfile: Dockerfile
-      args:
-        API_URL: $API_URL
+    env_file:
+      - ./.env
     environment:
-        API_URL: $API_URL
+      # Backend base URL, proxied by nginx under /backend-api/
+      API_URL: $API_URL
+      HEALTH_CHECK_URL: $HEALTH_CHECK_URL
     ports:
-      - "4202:4202"
+      - "${PLATFORM_TRAINING_ANGULAR_PORT:-4202}:80"
+    networks:
+      - platform-training-net
+    restart: unless-stopped
 
 networks:
   platform-training-net:

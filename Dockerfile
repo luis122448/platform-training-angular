@@ -1,37 +1,35 @@
-# Build stage
-FROM node:21-alpine AS build
+# Stage 1: Build the angular application
+FROM node:20-alpine AS build
 
 WORKDIR /home/app
 
-# Set build arguments
-ARG API_URL
-
-# Set environment variables for the build process
-ENV API_URL: $API_URL
-
-# Copy the package.json and package-lock.json files to the container
 COPY ./angular.json /home/app
 COPY ./package*.json /home/app
 COPY ./tsconfig*.json /home/app
 COPY ./tailwind.config.js /home/app
+RUN npm ci --no-audit --no-fund
 
-RUN npm install
-
-# Copy the source code to the container
 COPY ./src /home/app/src
 
-# Replace environment placeholders
-RUN sed -i "s#\\[API_URL\\]#$API_URL#g" /home/app/src/environments/environment.ts
+RUN npm run build
 
-RUN npm run build --prod
+# Stage 2: Serve app with nginx server
+FROM nginx:stable
 
-# Serve app with nginx server
-# Use official nginx image as the base image
-FROM nginx:latest
+# Install packages to use envsubst
+RUN apt-get update && apt-get install -y --no-install-recommends gettext-base curl && rm -rf /var/lib/apt/lists/*
 
-# Copy the custom nginx configuration file to the container in the default location
-COPY ./nginx.conf /etc/nginx/nginx.conf
-# Copy the build output to replace the default nginx contents.
+# Copy the nginx template
+COPY ./nginx.template /etc/nginx/templates/default.conf.template
+
+# Copy and grant execution permissions to the entrypoint script
+COPY ./entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+# Copy the build output
 COPY --from=build /home/app/dist/platform-training /usr/share/nginx/html
 
-EXPOSE 4202
+EXPOSE 80
+
+# Set the entrypoint
+ENTRYPOINT ["/entrypoint.sh"]

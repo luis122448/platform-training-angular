@@ -1,6 +1,8 @@
-import { Component, Input, signal } from '@angular/core';
+import { Dialog } from '@angular/cdk/dialog';
+import { Component, Input } from '@angular/core';
 import { Router } from '@angular/router';
-import { ExamModel } from '@platform-model/exam-model';
+import { ExamModel, ExamResultModel } from '@platform-model/exam-model';
+import { DialogErrorAlertComponent } from '@shared-component/dialog-error-alert/dialog-error-alert.component';
 
 @Component({
   selector: 'app-preview-exam',
@@ -10,16 +12,45 @@ import { ExamModel } from '@platform-model/exam-model';
 export class PreviewExamComponent {
 
   @Input() examModel : ExamModel | undefined = undefined;
-  idExam = signal(0);
+  @Input() attempts: ExamResultModel[] | undefined = undefined;
 
   constructor(
-    private router: Router
-  ){
-    this.idExam.set(this.examModel?.idExam || 0);
+    private router: Router,
+    private dialog: Dialog
+  ){ }
+
+  get attemptsUsed(): number {
+    return this.attempts?.length || 0;
+  }
+
+  get bestScore(): number {
+    return Math.max(0, ...(this.attempts || []).map(a => a.score || 0));
+  }
+
+  get noAttemptsLeft(): boolean {
+    const max = this.examModel?.maxAttempts || 0;
+    return max > 0 && this.attemptsUsed >= max;
   }
 
   onStartExam() {
-    this.router.navigate(['/platform/exam', this.idExam()]);
+    const exam = this.examModel;
+    if (!exam?.idExam) {
+      return;
+    }
+    if (this.noAttemptsLeft) {
+      this.dialog.open(DialogErrorAlertComponent, {
+        width: '400px',
+        data: { status: -1, message: 'Has alcanzado el número máximo de intentos' },
+      });
+      return;
+    }
+    this.router.navigate(['/platform/exam', exam.idExam], { queryParams: { idCourse: exam.idCourse } });
+  }
+
+  onViewResult() {
+    if (this.examModel?.idExam) {
+      this.router.navigate(['/platform/exam-result', this.examModel.idExam], { queryParams: { idCourse: this.examModel.idCourse } });
+    }
   }
 
 }

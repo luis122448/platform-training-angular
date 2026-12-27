@@ -8,10 +8,10 @@
     <div *ngFor="let item of listUserClassModel">
       <section
         [routerLink]="['/platform/class', item.idClass]"
+        [queryParams]="{ idCourse: userCourseModel?.idCourse }"
         class="container-item-default"
         *ngIf="item?.typeClass !== 'TAG'; else isDividerSection"
       >
-        >
         <article class="w-auto h-[80px]">
           <img
             loading="lazy"

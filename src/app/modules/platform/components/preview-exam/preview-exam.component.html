@@ -5,7 +5,7 @@
     <img
       class="w-24 h-24 object-cover rounded-full"
       [src]="
-        'https://w7.pngwing.com/pngs/745/105/png-transparent-pencil-and-paper-illustration-ssc-mts-exam-test-computer-icons-educational-entrance-examination-test-paper-miscellaneous-angle-text.png'
+        'assets/images/resources/exam-paper.png'
       "
       [alt]="'exam-image'"
     />
@@ -35,7 +35,7 @@
       <div>
         <li class="text-inline-sm">
           Puedes presentar el examen hasta
-          <span>{{ examModel?.maxAttempts }}</span> veces como quieras.
+          <span>{{ examModel?.maxAttempts }}</span> veces.
         </li>
         <li class="text-inline-sm">
           El examen consta de
@@ -45,11 +45,24 @@
           Tienes <span>{{ examModel?.time }}</span> minutos para presentarlo.
         </li>
         <li class="text-inline-sm">
-          Necesitas <span>{{ examModel?.minScore }}</span> puntos para aprovar
+          Necesitas <span>{{ examModel?.minScore }}</span> puntos para aprobar
+        </li>
+        <li class="text-inline-sm" *ngIf="attempts">
+          Has realizado <span>{{ attemptsUsed }}</span> de
+          <span>{{ examModel?.maxAttempts }}</span> intentos<span *ngIf="attemptsUsed > 0">, tu mejor puntaje es <span>{{ bestScore }}</span></span>.
         </li>
       </div>
     </article>
     <article class="flex flex-row justify-end">
+      <app-button-standard
+        *ngIf="attemptsUsed > 0"
+        [typeBtn]="'button'"
+        [optionBtn]="'search'"
+        [colorBtn]="'light'"
+        (click)="onViewResult()"
+      >
+        Ver Resultados
+      </app-button-standard>
       <app-button-standard
         [typeBtn]="'submit'"
         [optionBtn]="'go'"

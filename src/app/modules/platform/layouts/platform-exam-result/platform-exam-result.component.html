@@ -1,1 +1,114 @@
-<p>platform-exam-result works!</p>
+<main class="h-full w-full flex flex-col justify-center overflow-hidden background-default">
+  <header class="h-[75px] w-full">
+    <app-header></app-header>
+  </header>
+  <main class="main-container background-default">
+    <main
+      class="grid grid-cols-5 gap-x-6 h-full max-w-[800px] w-5/6 py-4 mx-auto background-default overflow-y-auto"
+    >
+      <section class="col-span-1 background-default">
+        <img
+          class="w-24 h-24 object-cover rounded-full"
+          [src]="'assets/images/resources/exam-paper.png'"
+          [alt]="'exam-image'"
+        />
+      </section>
+      <section class="col-span-4 flex flex-col space-y-6 justify-start background-default">
+        <article class="w-full h-20">
+          <span class="title-text">{{ examModel()?.title || 'Resultado del examen' }}</span>
+          <div class="w-full h-10 flex flex-row space-x-2 items-center" *ngIf="examModel()">
+            <img
+              class="w-8 h-8 rounded-full object-cover"
+              [src]="examModel()?.courseUrlIcon"
+              [alt]="examModel()?.courseTitle"
+            />
+            <div class="h-10 flex flex-col justify-around">
+              <span class="sub-title">{{ examModel()?.courseTitle }}</span>
+            </div>
+          </div>
+        </article>
+        <ng-container *ngIf="result() as item; else noResult">
+          <article class="w-full h-auto flex flex-col space-y-4">
+            <hr class="sub-title-line" />
+            <div class="flex flex-row items-center space-x-2">
+              <span class="sub-title-text font-semibold">Resultado</span>
+              <span [ngClass]="item.approved ? 'basic-tag-green' : 'basic-tag-red'">
+                {{ item.approved ? 'Aprobado' : 'Desaprobado' }}
+              </span>
+            </div>
+            <div>
+              <li class="text-inline-sm">
+                Puntaje obtenido <span>{{ item.score }}</span> de
+                <span>{{ item.maxScore }}</span> (mínimo <span>{{ item.minScore }}</span> para aprobar).
+              </li>
+              <li class="text-inline-sm">
+                Respuestas correctas <span>{{ item.correctAnswers }}</span> de
+                <span>{{ item.totalQuestions }}</span>.
+              </li>
+              <li class="text-inline-sm">
+                Intentos usados <span>{{ attemptsUsed() }}</span> de <span>{{ maxAttempts() }}</span>,
+                te quedan <span>{{ attemptsLeft() }}</span>.
+              </li>
+            </div>
+          </article>
+          <article class="w-full h-auto flex flex-col space-y-4" *ngIf="item.results?.length">
+            <span class="sub-title-text font-semibold">Revisión</span>
+            <section
+              *ngFor="let review of item.results; let i = index"
+              class="rounded-md border-2 bg-transparent px-4 py-2 flex flex-col space-y-2 border-slate-400 dark:border-slate-400"
+            >
+              <div class="flex flex-row justify-between items-center">
+                <span class="sub-sub-title-text">Pregunta {{ i + 1 }}</span>
+                <span [ngClass]="review.correct ? 'basic-tag-green' : 'basic-tag-red'">
+                  {{ review.correct ? 'Correcta' : 'Incorrecta' }}
+                </span>
+              </div>
+              <span class="text-inline-md">{{ review.question }}</span>
+              <span class="text-inline-sm">Tu respuesta: {{ review.answer || 'Sin responder' }}</span>
+              <span class="text-inline-sm" *ngIf="!review.correct">
+                Respuesta correcta: {{ review.correctAnswer }}
+              </span>
+            </section>
+          </article>
+          <article class="w-full h-auto flex flex-col space-y-4" *ngIf="attempts().length > 1">
+            <span class="sub-title-text font-semibold">Historial de intentos</span>
+            <div>
+              <li class="text-inline-sm" *ngFor="let attempt of attempts()">
+                Intento <span>{{ attempt.attempt }}</span>: <span>{{ attempt.score }}</span> /
+                <span>{{ attempt.maxScore }}</span> - {{ attempt.approved ? 'Aprobado' : 'Desaprobado' }}
+              </li>
+            </div>
+          </article>
+        </ng-container>
+        <ng-template #noResult>
+          <article class="w-full h-auto flex flex-col space-y-4">
+            <hr class="sub-title-line" />
+            <span class="text-inline-md">Aún no has presentado este examen.</span>
+          </article>
+        </ng-template>
+        <article class="flex flex-row justify-end">
+          <app-button-standard
+            [typeBtn]="'button'"
+            [optionBtn]="'back'"
+            [colorBtn]="'light'"
+            (click)="onBackToCourse()"
+          >
+            Volver al Curso
+          </app-button-standard>
+          <app-button-standard
+            *ngIf="attemptsLeft() > 0"
+            [typeBtn]="'button'"
+            [optionBtn]="'go'"
+            [colorBtn]="'sky'"
+            (click)="onRetry()"
+          >
+            Reintentar
+          </app-button-standard>
+        </article>
+      </section>
+    </main>
+  </main>
+  <footer class="h-[75px] w-full">
+    <app-footer></app-footer>
+  </footer>
+</main>

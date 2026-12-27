@@ -54,19 +54,14 @@ export class ItemCommentClassComponent implements OnInit{
               });
             }
           },
-          error: (err) => {
-            this.dialog.open(DialogErrorAlertComponent, {
-              width: '400px',
-              data: err.error,
-            });
-          },
+          error: () => { },
         });
       } else {
         this.commentClass.commentModelList.forEach((comment) => {
           if (comment.idComment == idComment) {
             comment.likeComment++;
-            this.commentService.putUpdate(idComment, 1, 0).subscribe(
-              (data) =>{
+            this.commentService.putUpdate(idComment, 1, 0).subscribe({
+              next: (data) =>{
                 if (data.status <= 0) {
                   this.dialog.open(DialogErrorAlertComponent, {
                     width: '400px',
@@ -74,13 +69,8 @@ export class ItemCommentClassComponent implements OnInit{
                   });
                 }
               },
-              (err) => {
-                this.dialog.open(DialogErrorAlertComponent, {
-                  width: '400px',
-                  data: err.error,
-                });
-              }
-            );
+              error: () => { },
+            });
           }
         });
       }

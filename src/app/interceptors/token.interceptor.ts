@@ -3,23 +3,15 @@ import {
   HttpRequest,
   HttpHandler,
   HttpEvent,
-  HttpInterceptor,
-  HttpContext,
-  HttpContextToken
+  HttpInterceptor
 } from '@angular/common/http';
 import { Observable, switchMap } from 'rxjs';
 import { TokenService } from '@auth-service/token.service';
 import { AuthService } from '@auth-service/auth.service';
 
-const CHECK_TOKEN = new HttpContextToken<boolean>(() => true);
+import { CHECK_TOKEN } from './http-context';
 
-export function checkToken() {
-  return new HttpContext().set(CHECK_TOKEN, true)
-}
-
-export function uncheckToken() {
-  return new HttpContext().set(CHECK_TOKEN, false)
-}
+export { CHECK_TOKEN, checkToken, uncheckToken } from './http-context';
 
 @Injectable()
 export class TokenInterceptor implements HttpInterceptor {
@@ -30,43 +22,28 @@ export class TokenInterceptor implements HttpInterceptor {
   ) {}
 
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
-    // request : Representa la Solicitud HTTP Original
-    // next: Representa el HttpClient que finalmente se envia
-    if(request.context.get(CHECK_TOKEN)){ // Solo si la solictud tiene el contexto CHECK_TOKEN
-      const isValidToken =  this.tokenService.isValidToken() // Valido si el Token Princial esta vigente
-      if (isValidToken) {
-        return this.addToken(request, next);
-      } else {
-        return this.updateAccessTokenAndRefreshToken(request, next)
-      }
-    } else {
-      return next.handle(request); // Sin cambios
+    // Auth endpoints (login, verify-code, refresh-token) are sent untouched
+    if (!request.context.get(CHECK_TOKEN)) {
+      return next.handle(request);
     }
+    if (this.tokenService.isValidToken()) {
+      return this.addToken(request, next);
+    }
+    if (this.tokenService.isValidRefreshToken()) {
+      return this.authService.refreshTokens().pipe(
+        switchMap(() => this.addToken(request, next))
+      );
+    }
+    return next.handle(request);
   }
 
-  addToken(request: HttpRequest<unknown>, next: HttpHandler){
-    const accessToken = this.tokenService.getToken() // Ontiene el token, de los cookies
-    if(accessToken) {
-      const cloneRequest = request.clone({ // Clona la peticion y adiciona el Token en los Headers
-        headers: request.headers.set('Authorization',`Bearer ${accessToken}`)
-      })
-      console.log('Token',accessToken)
-      return next.handle(cloneRequest)
-    } else {
-      console.log('No Token')
-      return next.handle(request)
+  private addToken(request: HttpRequest<unknown>, next: HttpHandler){
+    const accessToken = this.tokenService.getToken()
+    if (accessToken) {
+      return next.handle(request.clone({
+        headers: request.headers.set('Authorization', `Bearer ${accessToken}`)
+      }))
     }
-  }
-
-  updateAccessTokenAndRefreshToken(request: HttpRequest<unknown>, next: HttpHandler){
-    const refreshToken = this.tokenService.getRefreshToken()
-    const isValidRefreshToken = this.tokenService.isValidRefreshToken()
-    if (refreshToken && isValidRefreshToken ){ // Si el Token de Resfresh aun es valido, y si el existe ( cargado en los cookies )
-      return this.authService.postRefreshToken(refreshToken) // Solicitamos en el servicio, el nuevo Token
-      .pipe(
-        switchMap(() => this.addToken(request, next)) // Llamo a la funcion original .. que clona y adiciona el token en los headers
-      )
-    }
-    return next.handle(request) // Finalmente ..
+    return next.handle(request)
   }
 }

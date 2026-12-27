@@ -41,11 +41,7 @@ export class LoginFormComponent {
 
   private buildFormVerify() {
     this.formVerifyCode = this.formBuilder.group({
-      company: [
-        { value: '0000000001', disabled: true },
-        ,
-        [Validators.required],
-      ],
+      company: [{ value: '0000000001', disabled: true }, [Validators.required]],
       coduser: [{ value: '', disabled: true }, [Validators.required]],
       verifyCode: [
         '',
@@ -95,15 +91,20 @@ export class LoginFormComponent {
         this.password?.value
       )
       .subscribe({
-        next: async (data) => {
+        next: (data) => {
+          this.globalStatusService.setLoading(false);
           if (data.status < 0) {
             this.dialog.open(DialogErrorAlertComponent, {
               width: '400px',
               data: data,
             });
-          }
-          else if (data.status === 0) {
-            this.verifyCoduser?.setValue(data.object.coduser);
+          } else if (data.object?.token) {
+            this.onAuthenticated(data.metadata);
+          } else if (data.object?.verifyCode) {
+            // Two-step login: show the verification code step
+            this.verifyCompany?.setValue(data.object.company || this.company?.value);
+            this.verifyCoduser?.setValue(data.object.username || this.coduser?.value);
+            this.verificationCode = new Array(6);
             this.LoginIn = false;
             this.matSnackBar.openFromComponent(MatsnackbarMessageComponent, {
               data: `Codigo de Verificacion : ${data.object.verifyCode}`,
@@ -111,16 +112,14 @@ export class LoginFormComponent {
               horizontalPosition: 'center',
               verticalPosition: 'top',
             });
+          } else {
+            this.dialog.open(DialogErrorAlertComponent, {
+              width: '400px',
+              data: { status: -1, message: data.message || 'No se pudo iniciar sesion' },
+            });
           }
-          else {
-            this.defaultValueService.setLocalStorageValue('metadata', data.metadata);
-            this.router.navigate(['/platform']);
-            this.matSnackBar.openFromComponent(
-              MatsnackbarSuccessComponent,
-              MatSnackBarSuccessConfig
-            );
-          }
-        }
+        },
+        error: () => this.globalStatusService.setLoading(false),
       });
   }
 
@@ -134,31 +133,34 @@ export class LoginFormComponent {
       });
       return;
     }
+    const { company, coduser, verifyCode } = this.formVerifyCode.getRawValue();
     this.globalStatusService.setLoading(true);
     this.authService
-      .postVerifyCode(
-        this.company?.value,
-        this.coduser?.value,
-        this.verifyCode?.value
-      )
+      .postVerifyCode(company, coduser, verifyCode)
       .subscribe({
-        next: async (data) => {
-          if (data.status <= 0) {
+        next: (data) => {
+          this.globalStatusService.setLoading(false);
+          if (data.status >= 0 && data.object?.token) {
+            this.matSnackBar.dismiss();
+            this.onAuthenticated(data.metadata);
+          } else {
             this.dialog.open(DialogErrorAlertComponent, {
               width: '400px',
-              data: { status: data.status, message: data.message },
+              data: { status: data.status < 0 ? data.status : -1, message: data.message || 'Codigo de verificacion invalido' },
             });
           }
-          if (data.status === 1) {
-            this.defaultValueService.setLocalStorageValue('metadata', data.metadata);
-            this.router.navigate(['/platform']);
-            this.matSnackBar.openFromComponent(
-              MatsnackbarSuccessComponent,
-              MatSnackBarSuccessConfig
-            );
-          }
-        }
+        },
+        error: () => this.globalStatusService.setLoading(false),
       });
+  }
+
+  private onAuthenticated(metadata: MetadataModel | null) {
+    this.defaultValueService.setLocalStorageValue('metadata', metadata);
+    this.router.navigate(['/platform/home']);
+    this.matSnackBar.openFromComponent(
+      MatsnackbarSuccessComponent,
+      MatSnackBarSuccessConfig
+    );
   }
 
   public onCodeInputChange(index: number, event: any): void {

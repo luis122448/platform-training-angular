@@ -351,6 +351,21 @@ body {
   xl:h-[800px] xl:w-[1000px];
 }
 
+.dialog-alert-container {
+  @apply m-auto flex h-screen w-screen flex-col space-y-6 overflow-hidden bg-slate-100 px-8
+  py-8 dark:bg-slate-900
+  dark:text-gray-400
+  sm:h-screen
+  md:h-[700px] md:w-[800px]
+  lg:h-[700px]
+  xl:h-[800px] xl:w-[1000px];
+}
+
+// Same sizing the Si/No dialog gets from its template utilities (w-full h-auto ... space-y-4)
+.dialog-alert-container {
+  @apply w-full h-auto justify-center items-center space-y-4;
+}
+
 .sub-dialog-container{
   @apply pt-4 space-y-6
 }

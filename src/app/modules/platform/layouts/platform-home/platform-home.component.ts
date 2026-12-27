@@ -23,8 +23,9 @@ export class PlatformHomeComponent {
     private router: Router
   ) {
     const metadata = this.defaultValuesService.getLocalStorageValue('metadata');
-    if(metadata){
-      this.listModules.set(metadata.modules);
+    const modules: UserModuleModel[] = Array.isArray(metadata?.modules) ? metadata.modules : [];
+    if (modules.length > 0) {
+      this.listModules.set(modules);
     } else {
       this.dialog.open(DialogErrorAlertComponent, {
         width: '400px',

@@ -1,8 +1,9 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { ApiResponseList, ApiResponseObject } from '@platform-model/api-response.model';
-import { UserClassModel } from '@platform-model/user-class.model';
+import { UserClassModel, UserClassProgressModel } from '@platform-model/user-class.model';
+import { SKIP_ERROR_DIALOG, SKIP_LOADER } from '@interceptor/http-context';
 
 @Injectable({
   providedIn: 'root'
@@ -27,15 +28,15 @@ export class UserClassService {
   }
 
   postGenerateByCourse(idCourse: number, idUser: number) {
-    return this.httpCliente.post<ApiResponseList<UserClassModel>>(`${this.API_URL}${this.PATH_URL}/generate-by-course`, {
-      idCourse,
-      idUser
-    });
+    const httpParams = new HttpParams().set('idCourse', idCourse.toString()).set('idUser', idUser.toString());
+    return this.httpCliente.post<ApiResponseList<UserClassModel>>(`${this.API_URL}${this.PATH_URL}/by-course`, {}, { params: httpParams });
   }
 
-  putUpdate(idClass: number, data: UserClassModel){
+  // Progress saves run in the background: no spinner and no error dialog
+  putUpdate(idClass: number, data: UserClassProgressModel){
     const httpParams = new HttpParams().set('idClass', idClass.toString());
-    return this.httpCliente.put<ApiResponseObject<UserClassModel>>(`${this.API_URL}${this.PATH_URL}`, data, { params: httpParams });
+    const context = new HttpContext().set(SKIP_LOADER, true).set(SKIP_ERROR_DIALOG, true);
+    return this.httpCliente.put<ApiResponseObject<UserClassModel>>(`${this.API_URL}${this.PATH_URL}`, data, { params: httpParams, context });
   }
 
 }

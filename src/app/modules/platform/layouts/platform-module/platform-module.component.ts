@@ -1,5 +1,5 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { Component, Input, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { UserModuleModel } from '@platform-model/user-module.model';
 import { UserModuleService } from '@platform-service/user-module.service';
@@ -21,18 +21,31 @@ export class PlatformModuleComponent {
     private dialog: Dialog,
   ) {
     this.activatedRoute.params.subscribe((params) => {
-      this.idModule.set(params['idModule'] || 1);
+      this.idModule.set(+params['idModule'] || 0);
+      this.loadModule();
     });
+  }
+
+  private loadModule() {
+    this.userModuleModel.set(undefined);
+    if (!this.idModule()) {
+      return;
+    }
     this.userModuleService.getFindByModule(this.idModule()).subscribe({
       next: (data) => {
-        if (data.status <= 0) {
+        if (data.status <= 0 || !data.object) {
           this.dialog.open(DialogErrorAlertComponent, {
             width: '400px',
-            data: data,
+            data: data.status <= 0 ? data : { status: 0, message: 'No se encontro el modulo' },
           });
+          return;
         }
-        this.userModuleModel.set(data.object);
-      }
+        this.userModuleModel.set({
+          ...data.object,
+          userCourseModelList: data.object.userCourseModelList || [],
+        });
+      },
+      error: () => { },
     });
   }
 

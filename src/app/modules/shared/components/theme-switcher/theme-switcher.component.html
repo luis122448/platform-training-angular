@@ -26,9 +26,9 @@
         ></fa-icon>
       </div>
     </label>
-    <!-- <span class="menu-sidebar-text" [class.display-none]="!openSidebar">{{ isDark ? 'Dark Mode' : 'Ligth Mode' }}</span> -->
+    <!-- <span class="menu-sidebar-text" [class.display-none]="!openSidebar">{{ isDark ? 'Dark Mode' : 'Light Mode' }}</span> -->
   </article>
-  <article [class.display-none]="isOpenSidebar" class="menu-sidebar">
+  <article [class.display-none]="isOpenSidebar" class="menu-sidebar" (click)="onChange(true)">
     <div
       for="themeSwitcher"
       [ngSwitch]="this.isDark"
@@ -50,7 +50,7 @@
       ></fa-icon>
     </div>
     <span class="menu-sidebar-text" [class.display-none]="isOpenSidebar">{{
-      isDark ? "Dark Mode" : "Ligth Mode"
+      isDark ? "Dark Mode" : "Light Mode"
     }}</span>
   </article>
 </section>

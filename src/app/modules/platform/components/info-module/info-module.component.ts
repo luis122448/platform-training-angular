@@ -1,7 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UserModuleModel } from '@platform-model/user-module.model';
-import { reduce } from 'rxjs';
 
 @Component({
   selector: 'app-info-module',
@@ -18,8 +17,10 @@ export class InfoModuleComponent {
   }
 
   onStartModule() {
-    const idCourse = this.userModuleModel?.userCourseModelList[0].idCourse;
-    this.router.navigate([`/platform/module/${idCourse}`]);
+    const idCourse = this.userModuleModel?.userCourseModelList?.[0]?.idCourse;
+    if (idCourse) {
+      this.router.navigate(['/platform/course', idCourse]);
+    }
   }
 
 }

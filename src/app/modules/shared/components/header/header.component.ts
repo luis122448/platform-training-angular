@@ -23,13 +23,13 @@ export class HeaderComponent {
   openDialogSesion(){
     const dialogCloseSesion = this.dialog.open(DialogDeleteQuestionComponent,{
       width: '400px',
-      data: { status: -1, message: 'Esta seguro de cerrar sesión ?' }
+      data: { status: -1, message: '¿Está seguro de cerrar sesión?' }
     })
     dialogCloseSesion.closed
     .subscribe(data =>{
       if (data) {
         this.authService.postLogout()
-        this.router.navigate(['/login'])
+        this.router.navigate(['/auth/login'])
       }
     })
   }

@@ -1,5 +1,5 @@
-import { Component, Input, OnInit, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, Input } from '@angular/core';
+import { Router } from '@angular/router';
 import { UserCourseModel } from '@platform-model/user-course.model';
 
 @Component({
@@ -9,25 +9,25 @@ import { UserCourseModel } from '@platform-model/user-course.model';
 })
 export class InfoCourseComponent{
   @Input() userCourseModel: UserCourseModel | undefined = undefined;
-  idCourse = signal<number>(0);
-  idClass = signal<number>(0);
 
   constructor(
-    private router: Router,
-    private activeRoute: ActivatedRoute
-  ) {
-    this.idCourse.set(this.userCourseModel?.idCourse || 0);
-    this.idClass.set(this.userCourseModel?.userClassModelList[0].idClass || 0);
-  }
+    private router: Router
+  ) { }
 
   onStartCourse() {
-    // Pasar por parametro el id de clase ( por defecto 1)
-    // Navegar a la ruta /platform/video/:idCourse/:idClass
-    this.router.navigate(['/platform/video', this.idClass()]);
+    // Resume at the first unfinished class (TAG entries are section dividers)
+    const classes = (this.userCourseModel?.userClassModelList || []).filter(c => c.typeClass !== 'TAG');
+    const target = classes.find(c => !c.finalized) || classes[0];
+    if (target) {
+      this.router.navigate(['/platform/class', target.idClass], { queryParams: { idCourse: this.userCourseModel?.idCourse } });
+    }
   }
 
   onTakeExam() {
-    this.router.navigate(['/platform/exam-preview', this.idCourse()]);
+    const idCourse = this.userCourseModel?.idCourse;
+    if (idCourse) {
+      this.router.navigate(['/platform/exam-preview', idCourse]);
+    }
   }
 
 }
