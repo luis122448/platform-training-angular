@@ -13,6 +13,9 @@ interface PlayerElement extends HTMLElement {
   play(): Promise<void>;
   pause(): void;
   seek(seconds: number): void;
+  readonly currentTime: number;
+  readonly duration: number;
+  readonly watchedRanges?: [number, number][];
 }
 
 interface PlayerProgressDetail {
@@ -54,6 +57,8 @@ export class VideoClassComponent implements OnChanges, OnDestroy {
   // Classes already announced as completed (toast once, whichever arrives first: player event or backend)
   private completedIds = new Set<number>();
   private inFlight = false;
+  // Page is unloading: every save must use fetch keepalive
+  private unloading = false;
   // Newest unsent observation per class (a class change must not drop the previous class's last save)
   private pending = new Map<number, ClassProgressRequest>();
 
@@ -76,6 +81,7 @@ export class VideoClassComponent implements OnChanges, OnDestroy {
       return;
     }
     if (previous) {
+      this.captureLive(previous.idClass);
       this.flush(previous.idClass);
     }
     this.mountPlayer(current);
@@ -84,20 +90,43 @@ export class VideoClassComponent implements OnChanges, OnDestroy {
   ngOnDestroy(): void {
     this.loadSeq++;
     if (this.userClassModel) {
+      this.captureLive(this.userClassModel.idClass);
       this.flush(this.userClassModel.idClass);
     }
     this.removePlayer();
     this.themeObserver?.disconnect();
   }
 
-  // The player also flushes on pagehide; this covers browsers where its event arrives too late
+  // Full page exit (reload, close, external link): the player's own flush may come while the page still
+  // reports "visible", so read its live state here and send it with fetch keepalive
   @HostListener('window:pagehide')
+  @HostListener('window:beforeunload')
   onPageHide() {
+    this.unloading = true;
     const id = this.userClassModel?.idClass;
-    const body = id ? this.latest.get(id) : undefined;
-    if (body) {
+    if (!id) {
+      return;
+    }
+    this.captureLive(id);
+    const body = this.latest.get(id);
+    if (body && this.lastSentKey.get(id) !== this.keyOf(body)) {
+      this.lastSentKey.set(id, this.keyOf(body));
       this.userClassService.sendProgressOnUnload(body);
     }
+  }
+
+  // Current player state for the class it is showing (nothing when it has not played)
+  private captureLive(idClass: number) {
+    const el = this.player;
+    if (!el || el.getAttribute('video-id') !== String(idClass)) {
+      return;
+    }
+    const ranges = Array.isArray(el.watchedRanges) ? el.watchedRanges : null;
+    const currentTime = Number(el.currentTime) || 0;
+    if (!ranges || (!ranges.length && currentTime <= 0)) {
+      return;
+    }
+    this.latest.set(idClass, { idClass, currentTime, duration: Number(el.duration) || 0, watchedRanges: ranges });
   }
 
   watchAgain() {
@@ -216,7 +245,7 @@ export class VideoClassComponent implements OnChanges, OnDestroy {
       watchedRanges: Array.isArray(d.watchedRanges) ? d.watchedRanges : [],
     };
     this.latest.set(idClass, body);
-    if (document.visibilityState === 'hidden') {
+    if (this.unloading || document.visibilityState === 'hidden') {
       this.userClassService.sendProgressOnUnload(body);
       this.lastSentKey.set(idClass, this.keyOf(body));
       return;
