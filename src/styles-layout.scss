@@ -78,8 +78,9 @@
 }
 
 .sidebar-left {
+  // Flat panel with a hairline border; the shadow only when it expands over the content (< lg hover)
   @apply relative z-30 h-full w-[80px] space-y-2 divide-y divide-dotted divide-slate-500 bg-slate-50 px-3
-  py-4 shadow-xl
+  py-4 lg:border-r border-slate-200 dark:border-slate-800 hover:max-lg:shadow-xl
   transition-all duration-500 dark:bg-slate-900
   dark:text-slate-400 hover:max-lg:absolute
   hover:max-lg:left-0
@@ -88,8 +89,9 @@
 }
 
 .sidebar-rigth {
+  // Flat panel with a hairline border; the shadow only when it expands over the content (< lg hover)
   @apply relative z-30 h-full w-[80px] space-y-2 divide-y divide-dotted divide-slate-500 bg-slate-50 px-3
-  py-4 shadow-xl
+  py-4 lg:border-l border-slate-200 dark:border-slate-800 hover:max-lg:shadow-xl
   transition-all duration-500 dark:bg-slate-900
   dark:text-slate-400 hover:max-lg:absolute
   hover:max-lg:right-0
@@ -207,7 +209,7 @@
 
 // Theme switcher in the header: icon only (minimal header)
 .header-theme {
-  .menu-sidebar { @apply flex h-9 w-10 items-center justify-center space-x-0 rounded-full px-2; }
+  .menu-sidebar { @apply flex h-9 w-10 items-center justify-center space-x-0 rounded-full px-2 hover:bg-slate-200 dark:hover:bg-slate-800; }
   .menu-sidebar-text { display: none; }
 }
 

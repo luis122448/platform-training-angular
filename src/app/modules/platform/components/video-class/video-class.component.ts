@@ -351,8 +351,10 @@ export class VideoClassComponent implements OnChanges, OnDestroy {
 
   // ------------------------------------------------------------------ theme
 
+  // The controls sit on top of the video, so they stay dark in both page themes (as on YouTube):
+  // the light player theme turned the control bar and its gradient into a white haze over the image
   private currentTheme(): 'dark' | 'light' {
-    return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    return 'dark';
   }
 
   private observeTheme() {
