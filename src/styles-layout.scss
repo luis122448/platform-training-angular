@@ -185,3 +185,47 @@
   @apply mx-auto w-full pb-8;
   max-width: min(1280px, calc((100vh - 150px) * 1.0667));
 }
+
+// ---- Phones (< md) ----
+@media (max-width: 767.98px) {
+  // Theme switcher in the header: icon only
+  .header-theme {
+    .menu-sidebar { @apply flex justify-center space-x-0 px-2; }
+    .menu-sidebar-text { display: none; }
+  }
+
+  // Class page: one scrolling column (content, class list, comments) instead of three squeezed columns
+  body .main-container.class-page {
+    flex-direction: column;
+    justify-content: flex-start;
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    .body-container {
+      order: 1;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      margin: 0;
+      padding: 0 0.5rem;
+    }
+    .left-container,
+    .rigth-container {
+      width: 100%;
+      height: auto;
+    }
+    .left-container { order: 2; }
+    .rigth-container { order: 3; }
+    .sidebar-left,
+    .sidebar-rigth,
+    .sidebar-left:hover,
+    .sidebar-rigth:hover {
+      position: relative;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      box-shadow: none;
+    }
+    .sidebar-rigth { @apply border-t border-slate-300 dark:border-slate-700; }
+  }
+}

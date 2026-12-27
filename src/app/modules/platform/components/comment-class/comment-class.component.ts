@@ -1,4 +1,6 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges, computed, signal } from '@angular/core';
+import { Component, DestroyRef, Input, OnChanges, OnInit, SimpleChanges, computed, inject, signal } from '@angular/core';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommentModel } from '@platform-model/comment-class.model';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Dialog } from '@angular/cdk/dialog';
@@ -48,6 +50,10 @@ export class CommentClassComponent implements OnInit, OnChanges{
     }
   });
   openSidebar: boolean = false;
+  // On phones the comments sit below the class content, always expanded
+  isStacked = false;
+  private destroyRef = inject(DestroyRef);
+  private breakpointObserver = inject(BreakpointObserver);
   openWriteComment: boolean = false;
   openSubComment: boolean = false;
   myCommentForm!: FormGroup
@@ -78,7 +84,18 @@ export class CommentClassComponent implements OnInit, OnChanges{
     }
   }
 
-  ngOnInit(): void { }
+  ngOnInit(): void {
+    this.breakpointObserver.observe('(max-width: 767.98px)')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(state => {
+        this.isStacked = state.matches;
+        this.openSidebar = state.matches;
+      });
+  }
+
+  setOpen(open: boolean) {
+    this.openSidebar = this.isStacked || open;
+  }
 
   searchComment(){
     if (!this.idClass()) {

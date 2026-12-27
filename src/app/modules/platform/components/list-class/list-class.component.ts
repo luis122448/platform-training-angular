@@ -1,4 +1,6 @@
-import { Component, EventEmitter, Input, OnInit, Output, signal } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UserClassService } from '@platform-service/user-class.service';
 import { GlobalStatusService } from '@platform-service/global-status.service';
 import { UserClassModel } from '@platform-model/user-class.model';
@@ -21,11 +23,25 @@ export class ListClassComponent implements OnInit{
   idCourse = signal<number>(0);
   idClass = signal<number>(0);
   openSidebar = false;
+  // On phones the class page stacks its columns, so the list is always shown expanded
+  isStacked = false;
+  private destroyRef = inject(DestroyRef);
 
   constructor(
+    private breakpointObserver: BreakpointObserver,
   ) { }
 
   ngOnInit(): void {
+    this.breakpointObserver.observe('(max-width: 767.98px)')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(state => {
+        this.isStacked = state.matches;
+        this.openSidebar = state.matches;
+      });
+  }
+
+  setOpen(open: boolean) {
+    this.openSidebar = this.isStacked || open;
   }
 
   onClickClass(idClass: number, typeClass: string){

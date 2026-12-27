@@ -1,7 +1,7 @@
 <main
   class="sidebar-rigth flex flex-col px-3 py-4 overflow-y-auto"
-  (mouseenter)="!(openSidebar = true)"
-  (mouseleave)="!(openSidebar = false)"
+  (mouseenter)="setOpen(true)"
+  (mouseleave)="setOpen(false)"
   [class.sidebar-open]="openSidebar"
 >
   <section class="flex items-center justify-between pb-3" [class.display-none]="!openSidebar">

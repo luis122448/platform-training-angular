@@ -1,20 +1,20 @@
 <section
-  class="h-[75px] w-full flex flex-row items-center justify-between gap-4 header-default"
+  class="h-[75px] w-full flex flex-row items-center justify-between gap-2 header-default md:gap-4"
 >
-  <section class="flex shrink-0 items-center">
+  <section class="flex min-w-0 shrink items-center">
     <a [routerLink]="['/platform/home']" class="flex items-center">
       <img
         src="assets/icons/logo.svg"
-        class="mr-3 h-9 w-9 rounded-lg"
+        class="mr-2 h-9 w-9 shrink-0 rounded-lg sm:mr-3"
         alt="Platform Training"
       />
       <span
-        class="self-center whitespace-nowrap text-2xl font-semibold dark:text-white"
+        class="self-center truncate whitespace-nowrap text-lg font-semibold dark:text-white sm:text-2xl"
         >Platform Training</span
       >
     </a>
   </section>
-  <section class="flex flex-1 items-center justify-center">
+  <section class="hidden flex-1 items-center justify-center md:flex">
     <nav class="h-full w-auto">
       <div
         class="hidden w-full items-center justify-between md:order-1 md:flex md:w-auto"
@@ -41,11 +41,11 @@
     </nav>
   </section>
   <!-- User area: theme toggle, current user and sign off -->
-  <section class="flex shrink-0 items-center gap-3">
-    <div class="w-36">
+  <section class="flex shrink-0 items-center gap-2 sm:gap-3">
+    <div class="header-theme w-10 sm:w-36">
       <app-theme-switcher></app-theme-switcher>
     </div>
-    <div class="h-8 w-px bg-slate-300 dark:bg-slate-700"></div>
+    <div class="hidden h-8 w-px bg-slate-300 dark:bg-slate-700 sm:block"></div>
     <!-- User card (Smart-Shell style) -->
     <div class="flex items-center gap-3" *ngIf="user">
       <app-user-avatar [user]="user" [size]="'lg'" [online]="true"></app-user-avatar>
@@ -78,7 +78,7 @@
       type="button"
       (click)="openDialogSesion()"
       title="Sign off"
-      class="flex items-center gap-2 rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:border-sky-700 hover:text-sky-700 dark:border-slate-600 dark:text-gray-300 dark:hover:border-sky-400 dark:hover:text-sky-400"
+      class="flex items-center gap-2 rounded-md border border-slate-300 px-2.5 py-1.5 sm:px-3 text-sm font-medium text-slate-700 transition-colors hover:border-sky-700 hover:text-sky-700 dark:border-slate-600 dark:text-gray-300 dark:hover:border-sky-400 dark:hover:text-sky-400"
     >
       <fa-icon [icon]="faRightFromBracket"></fa-icon>
       <span class="hidden xl:inline">Sign off</span>
