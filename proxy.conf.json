@@ -7,5 +7,17 @@
       "^/backend-api": "/app-project"
     },
     "logLevel": "info"
+  },
+  "/player": {
+    "target": "https://platform-training.bbg.pe",
+    "secure": true,
+    "changeOrigin": true,
+    "logLevel": "info"
+  },
+  "/media-api": {
+    "target": "https://platform-training.bbg.pe",
+    "secure": true,
+    "changeOrigin": true,
+    "logLevel": "info"
   }
 }

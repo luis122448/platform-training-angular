@@ -5,6 +5,7 @@ import { UserClassModel } from '@platform-model/user-class.model';
 import { UserCourseModel } from '@platform-model/user-course.model';
 import { UserClassService } from '@platform-service/user-class.service';
 import { UserCourseService } from '@platform-service/user-course.service';
+import { LearningProgressService } from '@platform-service/learning-progress.service';
 import { DialogErrorAlertComponent } from '@shared-component/dialog-error-alert/dialog-error-alert.component';
 
 @Component({
@@ -23,6 +24,19 @@ export class PlatformVideoComponent implements OnInit {
   classNumber = computed(() => {
     const index = this.listUserClassModel().filter((x) => x.typeClass !== 'TAG').findIndex((x) => x.idClass === this.idClass());
     return index >= 0 ? index + 1 : 0;
+  });
+  // Next real class (TAG rows are section headers)
+  nextClass = computed(() => {
+    const list = this.listUserClassModel();
+    const index = list.findIndex((x) => x.idClass === this.idClass());
+    return index < 0 ? undefined : list.slice(index + 1).find((x) => x.typeClass !== 'TAG' && x.typeClass !== 'SEPARATOR');
+  });
+  // Recomputed locally after each save with the backend rule, so the page reacts instantly
+  courseAdvance = computed(() => {
+    const classes = this.listUserClassModel();
+    return classes.length
+      ? LearningProgressService.summarize(classes).advance
+      : LearningProgressService.percent(this.userCourseModel()?.advance, !!this.userCourseModel()?.finalized);
   });
   openSidebar = false;
 
@@ -119,11 +133,31 @@ export class PlatformVideoComponent implements OnInit {
     }
   }
 
-  // Keep the class list in sync when the player saves progress
+  // Keep the class list (and the current class) in sync when the player saves progress
   onProgressChange(model: UserClassModel) {
+    const merge = (x: UserClassModel) => ({ ...x, ...this.progressFields(model) });
     this.listUserClassModel.set(
-      this.listUserClassModel().map((x) => (x.idClass === model.idClass ? { ...model } : x))
+      this.listUserClassModel().map((x) => (x.idClass === model.idClass ? merge(x) : x))
     );
+    const current = this.userClassModel();
+    if (current?.idClass === model.idClass) {
+      this.userClassModel.set(merge(current));
+    }
+  }
+
+  onGoNext() {
+    const next = this.nextClass();
+    if (next) {
+      this.goToClass(next);
+    }
+  }
+
+  private progressFields(model: UserClassModel): Partial<UserClassModel> {
+    const { begin, progress, finalized, advance, requiredTime, lastPositionSeconds, watchedRanges, watchedSeconds,
+      progressPercent, completed, completedAt, lastWatchedAt } = model;
+    return Object.fromEntries(Object.entries({ begin, progress, finalized, advance, requiredTime, lastPositionSeconds,
+      watchedRanges, watchedSeconds, progressPercent, completed, completedAt, lastWatchedAt })
+      .filter(([, v]) => v !== undefined)) as Partial<UserClassModel>;
   }
 
   private goToClass(target: UserClassModel) {

@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { PlatformRoutingModule } from './platform-routing.module';
@@ -10,7 +10,6 @@ import { CommentClassComponent } from './components/comment-class/comment-class.
 import { VideoClassComponent } from './components/video-class/video-class.component';
 import { PlatformVideoComponent } from '@platform-layout/platform-video/platform-video.component';
 import { SharedModule } from '../shared/shared.module';
-import { YouTubePlayerModule } from '@angular/youtube-player';
 import { ItemCommentClassComponent } from './components/item-comment-class/item-comment-class.component';
 import { MarkdownModule } from 'ngx-markdown';
 import { BoxCommentComponent } from './components/box-comment/box-comment.component';
@@ -53,8 +52,9 @@ import { PlatformHomeComponent } from './layouts/platform-home/platform-home.com
     CommonModule,
     PlatformRoutingModule,
     SharedModule,
-    YouTubePlayerModule,
     MarkdownModule.forRoot()
-  ]
+  ],
+  // <platform-video-player> web component (loaded at runtime by PlayerLoaderService)
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class PlatformModule { }

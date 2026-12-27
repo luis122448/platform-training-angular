@@ -25,15 +25,15 @@
           <div
             class="absolute left-6 pointer-events-none h-12 w-0.5"
             [ngClass]="{
-              'bg-green-700': item.finalized,
-              'bg-slate-600': !item.finalized
+              'bg-green-700': item.finalized || item.completed,
+              'bg-slate-600': !(item.finalized || item.completed)
             }"
           ></div>
           <div
             class="absolute left-6 pointer-events-none h-6 w-0.5"
             [ngClass]="{
-              'bg-green-700': item.finalized,
-              'bg-slate-600': !item.finalized
+              'bg-green-700': item.finalized || item.completed,
+              'bg-slate-600': !(item.finalized || item.completed)
             }"
           ></div>
         </div>

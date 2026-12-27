@@ -109,7 +109,9 @@
                 {{ item.resume ? 'Continuar donde lo dejaste' : 'Empieza aquí' }}
               </span>
               <h3 class="sub-title-text line-clamp-2">{{ item.title }}</h3>
-              <p class="basic-text line-clamp-1">{{ item.courseTitle }}</p>
+              <p class="basic-text line-clamp-1">
+                {{ item.courseTitle }}<ng-container *ngIf="item.resume && item.position >= 5"> · desde {{ formatTime(item.position) }}</ng-container>
+              </p>
               <div class="flex items-center gap-2 pt-1">
                 <div class="progress-track">
                   <div class="progress-bar" [style.width.%]="item.advance"></div>

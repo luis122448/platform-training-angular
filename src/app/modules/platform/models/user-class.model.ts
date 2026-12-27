@@ -21,20 +21,28 @@ export interface UserClassModel {
     advance: number;
     requiredTime: number;
     duration?: number | null;
+    // YOUTUBE: idVideo is a YouTube id; HOSTED: GET /media-api/videos/{idMediaVideo} -> signed hlsUrl
+    videoSource?: 'YOUTUBE' | 'HOSTED' | string;
+    idMediaVideo?: string | null;
+    // Viewing progress computed by the backend (POST /users-class/progress)
+    lastPositionSeconds?: number;
+    watchedRanges?: [number, number][];
+    watchedSeconds?: number;
+    progressPercent?: number;
+    completed?: boolean;
+    completedAt?: string | number[] | null;
+    lastWatchedAt?: string | number[] | null;
     commentModelList: CommentModel[];
     teacherModel: BasicTeacherModel;
 
 }
 
-// Body for PUT /users-class (backend keys the update on idClass)
-export interface UserClassProgressModel {
+// Body for POST /users-class/progress: raw player observations only (the backend computes percent/completion)
+export interface ClassProgressRequest {
     idClass: number;
-    locked: boolean;
-    begin: boolean;
-    progress: boolean;
-    finalized: boolean;
-    advance: number;
-    requiredTime: number;
+    currentTime: number;
+    duration: number;
+    watchedRanges: [number, number][];
 }
 
 export interface ViewInfoClassModel {

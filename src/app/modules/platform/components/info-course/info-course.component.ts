@@ -1,6 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { Router } from '@angular/router';
 import { UserCourseModel } from '@platform-model/user-course.model';
+import { UserClassModel } from '@platform-model/user-class.model';
 import { LearningProgressService, ProgressSummary } from '@platform-service/learning-progress.service';
 
 @Component({
@@ -11,8 +12,14 @@ import { LearningProgressService, ProgressSummary } from '@platform-service/lear
 export class InfoCourseComponent{
   @Input() userCourseModel: UserCourseModel | undefined = undefined;
 
+  // Finished/total from the class list; the percent is the backend course advance (mean of its lessons)
   get summary(): ProgressSummary {
-    return LearningProgressService.summarize(this.userCourseModel?.userClassModelList);
+    const c = this.userCourseModel;
+    const local = LearningProgressService.summarize(c?.userClassModelList);
+    const advance = c?.advance !== undefined && c?.advance !== null
+      ? LearningProgressService.percent(c.advance, !!c.finalized)
+      : local.advance;
+    return { ...local, advance };
   }
 
   get statusLabel(): string {
@@ -25,9 +32,12 @@ export class InfoCourseComponent{
   ) { }
 
   onStartCourse() {
-    // Resume at the first unfinished class (TAG entries are section dividers)
-    const classes = (this.userCourseModel?.userClassModelList || []).filter(c => c.typeClass !== 'TAG');
-    const target = classes.find(c => !c.finalized) || classes[0];
+    // Resume the class watched most recently if unfinished, else the first unfinished class (TAG rows are dividers)
+    const classes = (this.userCourseModel?.userClassModelList || []).filter(c => c.typeClass !== 'TAG' && c.typeClass !== 'SEPARATOR');
+    const done = (c: UserClassModel) => !!(c.completed || c.finalized);
+    const watched = classes.filter(c => !done(c) && c.lastWatchedAt)
+      .sort((a, b) => LearningProgressService.time(b.lastWatchedAt) - LearningProgressService.time(a.lastWatchedAt))[0];
+    const target = watched || classes.find(c => !done(c)) || classes[0];
     if (target) {
       this.router.navigate(['/platform/class', target.idClass], { queryParams: { idCourse: this.userCourseModel?.idCourse } });
     }

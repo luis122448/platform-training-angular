@@ -14,7 +14,10 @@ Acceso demo: empresa `0000000001`, usuario `TEST`, contraseña `1073741824` (la 
 ## Características
 - Angular 16, TailwindCSS y Angular Material; modo claro/oscuro que sigue al navegador.
 - Login con verificación en dos pasos (2FA) y sesión con JWT (access + refresh) e interceptores.
-- Reproductor de YouTube (`@angular/youtube-player`) con guardado de progreso y reanudación.
+- Reproductor propio `<platform-video-player>` (web component de `platform-training-react`, cargado desde
+  `/player/platform-player.js`) en modo YouTube o HLS autoalojado (`/media-api`), con el tema claro/oscuro de la app.
+- Progreso real por clase, curso y módulo calculado por el backend a partir de los rangos vistos
+  (`POST /users-class/progress` cada ~10 s), reanudación en la última posición y aviso de siguiente clase.
 - Comentarios con preguntas, aportes, respuestas y un voto por usuario.
 - Exámenes con temporizador, revisión de respuestas e historial de intentos.
 - Módulos con lazy loading, guards y formularios reactivos.
@@ -50,7 +53,7 @@ Los repositorios se publican en GitHub y en el grupo **Platform Training** de Gi
     ```bash
     npm start
     ```
-    `proxy.conf.json` redirige `/backend-api` al backend local.
+    `proxy.conf.json` redirige `/backend-api` al backend local y `/player` y `/media-api` al sitio publicado.
 
 ## Despliegue en Producción
 

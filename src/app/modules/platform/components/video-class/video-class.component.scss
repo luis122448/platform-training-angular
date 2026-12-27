@@ -1,11 +1,52 @@
 .video-container {
+  position: relative;
   width: 100%;
   height: auto;
   z-index: 0 !important;
 }
 
-.video-player {
+// The player element is created in code: style it through the host (16:9, full column width)
+.video-host ::ng-deep platform-video-player {
+  display: block;
   width: 100%;
-  height: auto;
+  aspect-ratio: 16 / 9;
   z-index: 0 !important;
+}
+
+.video-unavailable {
+  display: flex;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  border-radius: 0.375rem;
+  background-color: #e2e8f0;
+}
+
+:host-context(.dark) .video-unavailable {
+  background-color: #334155;
+}
+
+.video-prompt {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  z-index: 5;
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+.video-prompt--top {
+  top: 0.75rem;
+}
+
+.video-prompt--center {
+  inset-block: 0;
+  align-items: center;
+  background-color: rgb(15 23 42 / 0.45);
 }

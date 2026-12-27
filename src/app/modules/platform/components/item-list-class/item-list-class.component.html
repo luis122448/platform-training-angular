@@ -15,7 +15,7 @@
     <div *ngSwitchCase="'incomplete'">
       <app-font-icon
         [optionIcon]="'circle'"
-        [colorIcon]="'gray'"
+        [colorIcon]="'sky'"
         [isDivider]="false"
         [sizeIcon]="'lg'"
         [number]="objectUserClassModel?.position || 0"
@@ -34,7 +34,7 @@
   </section>
   <span class="menu-sidebar-text" [class.display-none]="!isOpenSidebar">{{
     objectUserClassModel?.title
-  }}</span>
+  }}<span class="basic-text whitespace-nowrap" *ngIf="status !== 'notShow'"> · {{ percent }}%</span></span>
 </section>
 <ng-template #isDividerSection>
   <section class="menu-sidebar">

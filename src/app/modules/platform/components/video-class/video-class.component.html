@@ -1,12 +1,22 @@
-<section #videoContainer class="video-container">
-  <youtube-player
-    class="video-player"
-    [videoId]="userClassModel?.idVideo"
-    suggestedQuality="highres"
-    [width]="videoWidth"
-    [height]="videoHeight"
-    [startSeconds]="startSeconds"
-    (stateChange)="onStateChange($event)"
-    (ready)="onReady($event)"
-    ></youtube-player>
+<section class="video-container">
+  <!-- <platform-video-player> is created in code (attributes must be set before it renders) -->
+  <div #playerHost class="video-host"></div>
+
+  <div *ngIf="unavailable" class="video-unavailable">
+    <span class="sub-sub-title-text text-center">{{ unavailable }}</span>
+  </div>
+
+  <!-- End of the video: next class -->
+  <div *ngIf="showNext && nextClass" class="video-prompt video-prompt--center">
+    <div class="card-default flex w-[min(420px,calc(100%-2rem))] flex-col gap-3 p-5">
+      <span class="basic-text font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-400">Siguiente clase</span>
+      <h3 class="sub-title-text line-clamp-2">{{ nextClass.title }}</h3>
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <app-button-standard [typeBtn]="'button'" [optionBtn]="'go'" [colorBtn]="'sky'" (click)="openNext()">
+          Ver siguiente clase
+        </app-button-standard>
+        <button type="button" class="basic-text font-semibold hover:underline" (click)="watchAgain()">Ver de nuevo</button>
+      </div>
+    </div>
+  </div>
 </section>

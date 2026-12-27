@@ -1,11 +1,10 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { Component, computed, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { forkJoin, map, of, switchMap } from 'rxjs';
 import { DefaultValuesService } from '@auth-service/default-values.service';
 import { UserModuleModel } from '@platform-model/user-module.model';
-import { UserClassModel } from '@platform-model/user-class.model';
-import { LearningProgressService } from '@platform-service/learning-progress.service';
+import { LearningProgressService, ProgressSummary } from '@platform-service/learning-progress.service';
 import { DialogErrorAlertComponent } from '@shared-component/dialog-error-alert/dialog-error-alert.component';
 
 interface ModuleCard {
@@ -20,8 +19,6 @@ interface CourseProgress {
   idModule: number;
   idCourse: number;
   title: string;
-  started: boolean;
-  classes: UserClassModel[];
 }
 
 interface ContinueItem {
@@ -31,6 +28,7 @@ interface ContinueItem {
   courseTitle: string;
   urlImage: string;
   advance: number;
+  position: number;
   resume: boolean;
 }
 
@@ -57,8 +55,9 @@ export class PlatformHomeComponent {
   exams = signal<ExamSummary[]>([]);
   loading = signal(true); // true until exams are loaded
 
-  overall = computed(() => LearningProgressService.summarize(this.courses().flatMap(c => c.classes)));
-  continueItem = computed(() => this.findContinue(this.courses()));
+  // Computed by the backend (GET /module/progress): overall = mean of every lesson, module = mean of its courses
+  overall = signal<ProgressSummary>({ advance: 0, total: 0, finished: 0 });
+  continueItem = signal<ContinueItem | null>(null);
 
   constructor(
     private defaultValuesService: DefaultValuesService,
@@ -106,33 +105,52 @@ export class PlatformHomeComponent {
   }
 
   private loadProgress(modules: UserModuleModel[]) {
-    const perModule = modules.map(m => this.progressService.getModule(m.idModule).pipe(
-      switchMap(detail => {
-        const list = detail?.userCourseModelList || [];
-        if (!list.length) {
-          return of({ idModule: m.idModule, detail, courses: [] as CourseProgress[] });
-        }
-        return forkJoin(list.map(c => this.progressService.getClasses(c.idCourse).pipe(
-          map(classes => ({ idModule: m.idModule, idCourse: c.idCourse, title: c.title, started: !!(c.begin || c.progress), classes }))
-        ))).pipe(map(courses => ({ idModule: m.idModule, detail, courses })));
-      })
-    ));
-    forkJoin(perModule).subscribe(results => {
+    this.progressService.getSummary().subscribe(summary => {
+      if (!summary) {
+        this.cards.update(cards => cards.map(card => ({ ...card, loaded: true })));
+        this.loading.set(false);
+        return;
+      }
       this.cards.update(cards => cards.map(card => {
-        const result = results.find(r => r.idModule === card.module.idModule);
-        const summary = LearningProgressService.summarize(result?.courses.flatMap(c => c.classes));
+        const m = summary.modules.find(x => x.idModule === card.module.idModule);
         return {
           ...card,
-          advance: summary.advance,
-          courses: result?.courses.length || 0,
-          started: !!(result?.detail?.begin || result?.detail?.progress) || summary.advance > 0,
+          advance: LearningProgressService.percent(m?.advance, !!m?.finalized),
+          courses: m?.courses || 0,
+          started: !!m?.begin,
           loaded: true,
         };
       }));
-      const courses = results.flatMap(r => r.courses);
+      this.overall.set({
+        advance: LearningProgressService.percent(summary.advance, summary.totalClasses > 0 && summary.finishedClasses === summary.totalClasses),
+        total: summary.totalClasses,
+        finished: summary.finishedClasses,
+      });
+      const r = summary.resume;
+      this.continueItem.set(r ? {
+        idClass: r.idClass,
+        idCourse: r.idCourse,
+        title: r.title,
+        courseTitle: r.courseTitle,
+        urlImage: r.urlImage,
+        advance: LearningProgressService.percent(r.progressPercent, Number(r.progressPercent) >= 100),
+        position: Number(r.lastPositionSeconds) || 0,
+        resume: !!r.resume,
+      } : null);
+      const courses = summary.modules
+        .filter(m => modules.some(x => x.idModule === m.idModule))
+        .flatMap(m => (m.courseList || []).map(c => ({ idModule: m.idModule, idCourse: c.idCourse, title: c.title })));
       this.courses.set(courses);
       this.loadExams(courses);
     });
+  }
+
+  formatTime(seconds: number): string {
+    const total = Math.max(0, Math.floor(seconds));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const sec = String(total % 60).padStart(2, '0');
+    return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
   }
 
   private loadExams(courses: CourseProgress[]) {
@@ -156,41 +174,6 @@ export class PlatformHomeComponent {
       this.exams.set(list.filter((e): e is ExamSummary => !!e));
       this.loading.set(false);
     });
-  }
-
-  // Class in progress first; otherwise the next unfinished class of a started course; otherwise the first class
-  private findContinue(courses: CourseProgress[]): ContinueItem | null {
-    const build = (course: CourseProgress, item: UserClassModel, resume: boolean): ContinueItem => ({
-      idClass: item.idClass,
-      idCourse: course.idCourse,
-      title: item.title,
-      courseTitle: course.title,
-      urlImage: item.urlImage,
-      advance: item.finalized ? 100 : Number(item.advance) || 0,
-      resume,
-    });
-    for (const course of courses) {
-      const item = course.classes.find(c => c.typeClass !== 'TAG' && !c.finalized && (c.progress || c.begin || c.advance > 0));
-      if (item) {
-        return build(course, item, true);
-      }
-    }
-    for (const course of courses) {
-      const videos = course.classes.filter(c => c.typeClass !== 'TAG');
-      if (videos.some(c => c.finalized)) {
-        const item = videos.find(c => !c.finalized);
-        if (item) {
-          return build(course, item, true);
-        }
-      }
-    }
-    for (const course of courses) {
-      const item = course.classes.find(c => c.typeClass !== 'TAG' && !c.finalized);
-      if (item) {
-        return build(course, item, false);
-      }
-    }
-    return null;
   }
 
 }

@@ -23,28 +23,23 @@ export class InfoModuleComponent {
     return this.userModuleModel?.userCourseModelList || [];
   }
 
-  // Derived from the classes when loaded; falls back to the backend value
+  // Backend course advance (mean of its lessons); courseProgress is an optional local override
   courseAdvance(item: UserCourseModel): number {
     const summary = this.courseProgress[item.idCourse];
-    if (item.finalized) {
-      return 100;
+    if (summary) {
+      return summary.advance;
     }
-    return summary ? summary.advance : Math.round(Number(item.advance) || 0);
+    return LearningProgressService.percent(item.advance, !!item.finalized);
   }
 
   courseStatus(item: UserCourseModel): string {
     return LearningProgressService.statusLabel(this.courseAdvance(item), !!(item.begin || item.progress));
   }
 
+  // Backend module advance (mean of its courses)
   get moduleAdvance(): number {
-    const courses = this.courses;
-    if (this.userModuleModel?.finalized) {
-      return 100;
-    }
-    if (!courses.length) {
-      return Math.round(Number(this.userModuleModel?.advance) || 0);
-    }
-    return Math.round(courses.reduce((acc, c) => acc + this.courseAdvance(c), 0) / courses.length);
+    const m = this.userModuleModel;
+    return LearningProgressService.percent(m?.advance, !!m?.finalized);
   }
 
   get moduleStarted(): boolean {

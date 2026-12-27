@@ -16,13 +16,16 @@
       <div class="class-content">
         <app-video-class
           [userClassModel]="userClassModel()"
+          [nextClass]="nextClass()"
           (progressChange)="onProgressChange($event)"
+          (goNext)="onGoNext()"
         ></app-video-class>
         <app-info-class
           [userClassModel]="userClassModel()"
           [userCourseModel]="userCourseModel()"
           [countClass]="countClass()"
           [classNumber]="classNumber()"
+          [courseAdvance]="courseAdvance()"
           (changeClass)="changeClass($event)"
         ></app-info-class>
         <app-resources-class

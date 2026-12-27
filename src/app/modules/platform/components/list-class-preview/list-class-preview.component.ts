@@ -1,6 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { UserClassModel } from '@platform-model/user-class.model';
 import { UserCourseModel } from '@platform-model/user-course.model';
+import { LearningProgressService } from '@platform-service/learning-progress.service';
 
 @Component({
   selector: 'app-list-class-preview',
@@ -13,6 +14,10 @@ export class ListClassPreviewComponent {
 
   constructor() {
 
+  }
+
+  percent(item: UserClassModel): number {
+    return LearningProgressService.classPercent(item);
   }
 
   get classCount(): number {

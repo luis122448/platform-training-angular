@@ -1,36 +1,68 @@
-import { Component, OnDestroy, ViewChild, ElementRef, Input, Output, EventEmitter, ChangeDetectorRef, OnChanges, SimpleChanges, AfterViewInit, HostListener } from '@angular/core';
-import { YouTubePlayer } from '@angular/youtube-player';
-import { UserClassModel, UserClassProgressModel } from '../../models/user-class.model';
+import { Component, ElementRef, EventEmitter, HostListener, Input, NgZone, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { firstValueFrom } from 'rxjs';
+import { ClassProgressRequest, UserClassModel } from '@platform-model/user-class.model';
 import { UserClassService } from '@platform-service/user-class.service';
+import { MediaService } from '@platform-service/media.service';
+import { PLAYER_TAG, PlayerLoaderService } from '@platform-service/player-loader.service';
+import { MatsnackbarSuccessComponent } from '@shared-component/matsnackbar-success/matsnackbar-success.component';
+import { MatSnackBarSuccessConfig } from 'src/app/utils/constants';
 
-// YouTube player states
-const YT_ENDED = 0;
-const YT_PLAYING = 1;
-const YT_PAUSED = 2;
-const SAVE_INTERVAL_MS = 15000;
+// <platform-video-player> API (platform-training-react)
+interface PlayerElement extends HTMLElement {
+  play(): Promise<void>;
+  pause(): void;
+  seek(seconds: number): void;
+}
+
+interface PlayerProgressDetail {
+  videoId?: string;
+  currentTime: number;
+  duration: number;
+  watchedRanges: [number, number][];
+  watchedSeconds?: number;
+}
+
+// Resume only when there is something meaningful left to watch
+const MIN_RESUME_SECONDS = 5;
+const END_MARGIN_SECONDS = 10;
 
 @Component({
   selector: 'app-video-class',
   templateUrl: './video-class.component.html',
   styleUrls: ['./video-class.component.scss']
 })
-export class VideoClassComponent implements OnChanges, AfterViewInit, OnDestroy{
+export class VideoClassComponent implements OnChanges, OnDestroy {
 
   @Input() userClassModel: UserClassModel | undefined = undefined;
+  @Input() nextClass: UserClassModel | undefined = undefined;
   @Output() progressChange = new EventEmitter<UserClassModel>();
+  @Output() goNext = new EventEmitter<void>();
 
-  @ViewChild('videoContainer') demoYouTubePlayer: ElementRef<HTMLDivElement> | undefined;
-  @ViewChild(YouTubePlayer) player: YouTubePlayer | undefined;
-  videoWidth: number | undefined;
-  videoHeight: number | undefined;
-  startSeconds = 0;
+  @ViewChild('playerHost', { static: true }) playerHost!: ElementRef<HTMLDivElement>;
 
-  private saveTimer: ReturnType<typeof setInterval> | undefined;
-  private dirty = false;
+  unavailable = '';
+  resumeAt = 0;
+  showNext = false;
+
+  private player: PlayerElement | null = null;
+  private loadSeq = 0;
+  private themeObserver: MutationObserver | undefined;
+  // Last observation per class, flushed on class/route change
+  private latest = new Map<number, ClassProgressRequest>();
+  private lastSentKey = new Map<number, string>();
+  // Classes already announced as completed (toast once, whichever arrives first: player event or backend)
+  private completedIds = new Set<number>();
+  private inFlight = false;
+  // Newest unsent observation per class (a class change must not drop the previous class's last save)
+  private pending = new Map<number, ClassProgressRequest>();
 
   constructor(
     private userClassService: UserClassService,
-    private changeDetectorRef: ChangeDetectorRef,
+    private mediaService: MediaService,
+    private playerLoader: PlayerLoaderService,
+    private matSnackBar: MatSnackBar,
+    private zone: NgZone,
   ) { }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -44,141 +76,262 @@ export class VideoClassComponent implements OnChanges, AfterViewInit, OnDestroy{
       return;
     }
     if (previous) {
-      this.captureTime(previous);
-      this.save(previous);
+      this.flush(previous.idClass);
     }
-    this.stopTimer();
-    // Resume where the user left off unless the class is already completed.
-    // Only set on class change: the player re-cues whenever startSeconds changes.
-    this.startSeconds = current && !current.finalized ? Math.floor(Number(current.requiredTime) || 0) : 0;
-  }
-
-  ngAfterViewInit(): void {
-    this.onResize();
-    window.addEventListener('resize', this.onResize);
+    this.mountPlayer(current);
   }
 
   ngOnDestroy(): void {
-    window.removeEventListener('resize', this.onResize);
-    this.stopTimer();
+    this.loadSeq++;
     if (this.userClassModel) {
-      this.captureTime(this.userClassModel);
-      this.save(this.userClassModel);
+      this.flush(this.userClassModel.idClass);
+    }
+    this.removePlayer();
+    this.themeObserver?.disconnect();
+  }
+
+  // The player also flushes on pagehide; this covers browsers where its event arrives too late
+  @HostListener('window:pagehide')
+  onPageHide() {
+    const id = this.userClassModel?.idClass;
+    const body = id ? this.latest.get(id) : undefined;
+    if (body) {
+      this.userClassService.sendProgressOnUnload(body);
     }
   }
 
-  @HostListener('window:beforeunload')
-  onBeforeUnload() {
-    if (this.userClassModel) {
-      this.captureTime(this.userClassModel);
-      this.save(this.userClassModel);
-    }
+  watchAgain() {
+    this.showNext = false;
+    this.player?.seek(0);
+    this.player?.play();
   }
 
-  onResize = (): void => {
-    // 16:9 player filling its column; the column width is capped in CSS (.class-content)
-    // so the player never takes the whole height and the details stay visible below
-    const element = this.demoYouTubePlayer?.nativeElement;
-    if (element) {
-      this.videoWidth = Math.min(element.clientWidth, 1280);
-      this.videoHeight = Math.round(this.videoWidth * 9 / 16);
-      this.changeDetectorRef.detectChanges();
-    }
+  openNext() {
+    this.showNext = false;
+    this.goNext.emit();
   }
 
-  onStateChange(event: any){
-    const model = this.userClassModel;
+  formatTime(seconds: number): string {
+    const total = Math.max(0, Math.floor(seconds));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = String(total % 60).padStart(2, '0');
+    return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+  }
+
+  // ------------------------------------------------------------------ player lifecycle
+
+  private async mountPlayer(model: UserClassModel | undefined) {
+    const seq = ++this.loadSeq;
+    this.removePlayer();
+    this.unavailable = '';
+    this.showNext = false;
     if (!model) {
       return;
     }
-    switch (event?.data) {
-      case YT_PLAYING:
-        if (!model.begin || !model.progress) {
-          model.begin = true;
-          model.progress = true;
-          this.dirty = true;
-          this.save(model);
-        }
-        this.startTimer();
-        break;
-      case YT_PAUSED:
-        this.stopTimer();
-        this.captureTime(model);
-        this.save(model);
-        break;
-      case YT_ENDED:
-        this.stopTimer();
-        model.begin = true;
-        model.progress = true;
-        model.finalized = true;
-        model.advance = 100;
-        model.requiredTime = 0;
-        this.dirty = true;
-        this.save(model);
-        break;
+    const completed = !!(model.completed || model.finalized);
+    if (completed) {
+      this.completedIds.add(model.idClass);
     }
-  }
+    const position = Number(model.lastPositionSeconds ?? model.requiredTime) || 0;
+    const duration = Number(model.duration) || 0;
+    this.resumeAt = !completed && position >= MIN_RESUME_SECONDS && (!duration || position < duration - END_MARGIN_SECONDS)
+      ? Math.floor(position) : 0;
 
-  onReady(event: any){ }
-
-  private startTimer() {
-    if (this.saveTimer) {
-      return;
-    }
-    this.saveTimer = setInterval(() => {
-      if (this.userClassModel) {
-        this.captureTime(this.userClassModel);
-        this.save(this.userClassModel);
-      }
-    }, SAVE_INTERVAL_MS);
-  }
-
-  private stopTimer() {
-    if (this.saveTimer) {
-      clearInterval(this.saveTimer);
-      this.saveTimer = undefined;
-    }
-  }
-
-  // Reads the player position into the model (only for the class currently loaded)
-  private captureTime(model: UserClassModel) {
-    if (!this.player || model.finalized || model.idVideo !== this.player.videoId) {
-      return;
-    }
-    const current = this.player.getCurrentTime() || 0;
-    const duration = this.player.getDuration() || 0;
-    if (current <= 0) {
-      return;
-    }
-    const advance = duration > 0 ? Math.min(100, Math.round((current / duration) * 100)) : 0;
-    if (Math.abs((Number(model.requiredTime) || 0) - current) >= 1) {
-      model.requiredTime = Math.floor(current);
-      this.dirty = true;
-    }
-    if (advance > (Number(model.advance) || 0)) {
-      model.advance = advance;
-      this.dirty = true;
-    }
-  }
-
-  private save(model: UserClassModel) {
-    if (!this.dirty) {
-      return;
-    }
-    this.dirty = false;
-    const body: UserClassProgressModel = {
-      idClass: model.idClass,
-      locked: !!model.locked,
-      begin: !!model.begin,
-      progress: !!model.progress,
-      finalized: !!model.finalized,
-      advance: Number(model.advance) || 0,
-      requiredTime: Number(model.requiredTime) || 0,
+    const attrs: Record<string, string> = {
+      'video-id': String(model.idClass),
+      'title': model.title || '',
+      'start-at': String(this.resumeAt),
+      'watched-ranges': JSON.stringify(model.watchedRanges || []),
+      'theme': this.currentTheme(),
     };
-    this.progressChange.emit(model);
-    this.userClassService.putUpdate(model.idClass, body).subscribe({
-      error: () => this.dirty = true,
+    if (model.videoSource === 'HOSTED') {
+      const video = model.idMediaVideo ? await firstValueFrom(this.mediaService.getVideo(model.idMediaVideo)) : null;
+      if (seq !== this.loadSeq) {
+        return;
+      }
+      if (!video?.hlsUrl) {
+        this.unavailable = 'El video de esta clase no está disponible por el momento.';
+        return;
+      }
+      attrs['source'] = 'hls';
+      attrs['src'] = video.hlsUrl;
+      if (video.thumbnailUrl) {
+        attrs['poster'] = video.thumbnailUrl;
+      }
+    } else if (model.idVideo) {
+      attrs['source'] = 'youtube';
+      attrs['youtube-id'] = model.idVideo;
+      if (model.urlImage) {
+        attrs['poster'] = model.urlImage;
+      }
+    } else {
+      this.unavailable = 'Esta clase aún no tiene video.';
+      return;
+    }
+
+    try {
+      await this.playerLoader.load();
+    } catch {
+      if (seq === this.loadSeq) {
+        this.unavailable = 'No se pudo cargar el reproductor. Recarga la página para intentarlo de nuevo.';
+      }
+      return;
+    }
+    if (seq !== this.loadSeq) {
+      return;
+    }
+    const element = document.createElement(PLAYER_TAG) as PlayerElement;
+    element.className = 'video-player';
+    Object.entries(attrs).forEach(([name, value]) => element.setAttribute(name, value));
+    // Listeners stay attached for the element's lifetime: its final flush (disconnect) still reaches us
+    element.addEventListener('player-progress', (e) => this.zone.run(() => this.onProgress(e as CustomEvent<PlayerProgressDetail>)));
+    element.addEventListener('player-completed', (e) => this.zone.run(() => this.onCompleted(e as CustomEvent)));
+    element.addEventListener('player-ended', () => this.zone.run(() => this.onEnded()));
+    element.addEventListener('player-error', (e) => console.warn('[player]', (e as CustomEvent).detail));
+    this.playerHost.nativeElement.appendChild(element);
+    this.player = element;
+    this.observeTheme();
+  }
+
+  private removePlayer() {
+    if (this.player) {
+      this.player.remove();
+      this.player = null;
+    }
+  }
+
+  // ------------------------------------------------------------------ progress
+
+  private onProgress(event: CustomEvent<PlayerProgressDetail>) {
+    const d = event.detail;
+    const idClass = Number(d?.videoId) || this.userClassModel?.idClass;
+    if (!idClass || !d) {
+      return;
+    }
+    const body: ClassProgressRequest = {
+      idClass,
+      currentTime: Number(d.currentTime) || 0,
+      duration: Number(d.duration) || 0,
+      watchedRanges: Array.isArray(d.watchedRanges) ? d.watchedRanges : [],
+    };
+    this.latest.set(idClass, body);
+    if (document.visibilityState === 'hidden') {
+      this.userClassService.sendProgressOnUnload(body);
+      this.lastSentKey.set(idClass, this.keyOf(body));
+      return;
+    }
+    this.send(body);
+  }
+
+  private onCompleted(event: CustomEvent) {
+    const model = this.userClassModel;
+    const idClass = Number(event.detail?.videoId) || model?.idClass;
+    if (!model || model.idClass !== idClass) {
+      return;
+    }
+    if (!(model.completed || model.finalized)) {
+      // Instant feedback; the backend confirms with the next save (>= 90 % of the merged ranges)
+      this.progressChange.emit({ ...model, completed: true, finalized: true, progressPercent: 100, advance: 100 });
+    }
+    this.announceCompleted(model.idClass);
+    this.flush(model.idClass, true);
+  }
+
+  private onEnded() {
+    if (this.nextClass) {
+      this.showNext = true;
+    }
+  }
+
+  private flush(idClass: number, force = false) {
+    const body = this.latest.get(idClass);
+    if (body) {
+      this.send(body, force);
+    }
+  }
+
+  // Dedupe identical observations and keep a single request in flight (the newest one waits)
+  private send(body: ClassProgressRequest, force = false) {
+    const key = this.keyOf(body);
+    if (!force && this.lastSentKey.get(body.idClass) === key) {
+      return;
+    }
+    if (this.inFlight) {
+      this.pending.set(body.idClass, body);
+      return;
+    }
+    this.inFlight = true;
+    this.lastSentKey.set(body.idClass, key);
+    this.userClassService.postProgress(body).subscribe({
+      next: (r) => {
+        if (r?.status > 0 && r.object) {
+          this.applyServer(r.object);
+        }
+      },
+      error: () => this.lastSentKey.delete(body.idClass),
+    }).add(() => {
+      this.inFlight = false;
+      const next = this.pending.values().next().value as ClassProgressRequest | undefined;
+      if (next) {
+        this.pending.delete(next.idClass);
+        this.send(next);
+      }
     });
+  }
+
+  private announceCompleted(idClass: number) {
+    if (this.completedIds.has(idClass)) {
+      return;
+    }
+    this.completedIds.add(idClass);
+    this.matSnackBar.openFromComponent(MatsnackbarSuccessComponent, {
+      ...MatSnackBarSuccessConfig,
+      duration: 2500,
+      data: 'Clase completada',
+    });
+  }
+
+  private applyServer(saved: UserClassModel) {
+    if (saved.completed && saved.idClass === this.userClassModel?.idClass) {
+      this.announceCompleted(saved.idClass);
+    }
+    const base = this.userClassModel?.idClass === saved.idClass ? this.userClassModel : undefined;
+    this.progressChange.emit({
+      ...(base || ({} as UserClassModel)),
+      idClass: saved.idClass,
+      begin: saved.begin,
+      progress: saved.progress,
+      finalized: saved.finalized,
+      advance: saved.advance,
+      requiredTime: saved.requiredTime,
+      lastPositionSeconds: saved.lastPositionSeconds,
+      watchedRanges: saved.watchedRanges,
+      watchedSeconds: saved.watchedSeconds,
+      progressPercent: saved.progressPercent,
+      completed: saved.completed,
+      completedAt: saved.completedAt,
+      lastWatchedAt: saved.lastWatchedAt,
+    });
+  }
+
+  private keyOf(body: ClassProgressRequest): string {
+    const watched = body.watchedRanges.reduce((acc, r) => acc + Math.max(0, (r?.[1] || 0) - (r?.[0] || 0)), 0);
+    return `${Math.round(body.currentTime)}|${Math.round(watched)}`;
+  }
+
+  // ------------------------------------------------------------------ theme
+
+  private currentTheme(): 'dark' | 'light' {
+    return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+  }
+
+  private observeTheme() {
+    if (this.themeObserver) {
+      return;
+    }
+    this.themeObserver = new MutationObserver(() => this.player?.setAttribute('theme', this.currentTheme()));
+    this.themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   }
 
 }
